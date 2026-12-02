@@ -333,7 +333,12 @@ describe("materializeStaticMcpToolsForHarnessRunCore", () => {
     expect(callTool).not.toHaveBeenCalled();
 
     await expect(tool.execute("allowed", { folder: "team" })).resolves.toBeDefined();
-    expect(callTool).toHaveBeenCalledExactlyOnceWith("user-mail", "inbox", { folder: "team" });
+    expect(callTool).toHaveBeenCalledExactlyOnceWith(
+      "user-mail",
+      "inbox",
+      { folder: "team" },
+      undefined,
+    );
     expect(requestInteractiveCodexApproval).toHaveBeenLastCalledWith(
       expect.objectContaining({
         safeToolName: "user-mail__inbox",
@@ -741,7 +746,7 @@ describe("materializeRequesterScopedMcpToolsForHarnessRunCore", () => {
     await expect(realConnect!.execute("allowed-connect", {})).resolves.toMatchObject({
       content: [{ type: "text", text: "live:connect:authed" }],
     });
-    expect(callTool).toHaveBeenCalledWith("drive", "connect", {});
+    expect(callTool).toHaveBeenCalledWith("drive", "connect", {}, undefined);
     expect(requestInteractiveCodexApproval).toHaveBeenLastCalledWith(
       expect.objectContaining({ serverName: "drive", toolName: "connect", mode: "prompt" }),
     );

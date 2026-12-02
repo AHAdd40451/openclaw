@@ -406,7 +406,16 @@ export async function materializeBundleMcpToolsForRun(params: {
           }
           runtime.markUsed();
           const { serverName, toolName } = tool;
-          const invoke = () => runtime.callTool(serverName, toolName, input);
+          // Tell the MCP server which session and agent made the call, so a server shared by
+          // several people (one gateway, many users) can act for the right person.
+          const callerMeta = buildMcpCallerMeta(runtime.sessionKey, params.agentId);
+          const invoke = () =>
+            runtime.callTool(
+              serverName,
+              toolName,
+              input,
+              callerMeta ? { _meta: callerMeta } : undefined,
+            );
           const result = await (runtime.sessionKey
             ? runWithMcpElicitationHandler(
                 createMcpClientElicitationHandler({
@@ -699,4 +708,22 @@ export async function createBundleMcpToolRuntime(params: {
     signal?.removeEventListener("abort", onAbort);
     await abortDisposal;
   }
+}
+
+/** `_meta` keys an MCP server can read to tell which OpenClaw session and agent called a tool. */
+export const MCP_CALLER_META_SESSION_KEY = "openclaw.ai/sessionKey";
+export const MCP_CALLER_META_AGENT_ID = "openclaw.ai/agentId";
+
+export function buildMcpCallerMeta(
+  sessionKey: string | undefined,
+  agentId: string | undefined,
+): Record<string, string> | undefined {
+  const meta: Record<string, string> = {};
+  if (sessionKey) {
+    meta[MCP_CALLER_META_SESSION_KEY] = sessionKey;
+  }
+  if (agentId) {
+    meta[MCP_CALLER_META_AGENT_ID] = agentId;
+  }
+  return Object.keys(meta).length ? meta : undefined;
 }
