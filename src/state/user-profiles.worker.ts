@@ -12,11 +12,11 @@ import {
 } from "./openclaw-state-db.js";
 import { executeUserChannelIdentityChange } from "./user-channel-identities.worker.js";
 import { personalCredentialPublication } from "./user-model-account-authority.js";
+import { deleteUserModelAccount } from "./user-model-account-delete.js";
 import {
   connectUserModelAccount,
   enrollPersonalAuthProfileAuthorizationInDatabase,
   clearUserProfileAuthLink,
-  deleteUserModelAccount,
   setUserProfileAuthLink,
   listUserModelAccounts,
   readSelectedUserModelAccount,
