@@ -55,7 +55,7 @@ function normalizeWorkspaceKey(workspaceDir: string): string {
 function isCuratedMemoryArtifactPath(relativePath: string): boolean {
   return (
     ["MEMORY.md", "memory.md", "USER.md"].includes(relativePath) ||
-    /^users\/[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}\/USER\.md$/.test(relativePath)
+    /^users\/[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}\/(?:USER|MEMORY)\.md$/.test(relativePath)
   );
 }
 

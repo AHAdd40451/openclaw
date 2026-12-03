@@ -66,7 +66,7 @@ export async function resolveMemoryPathClassification(params: {
   }
   const isWorkspaceMemory =
     curatedRoot ||
-    /^users\/[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}\/USER\.md$/.test(relativePath) ||
+    /^users\/[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}\/(?:USER|MEMORY)\.md$/.test(relativePath) ||
     (segments[0] === "memory" && segments.at(-1)?.endsWith(".md") === true);
   const recorded = isWorkspaceMemory
     ? await readMemoryArtifactProvenance({

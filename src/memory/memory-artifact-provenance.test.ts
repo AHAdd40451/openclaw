@@ -244,7 +244,7 @@ test("clears only matching deleted content", async ({ tempRoot }) => {
 });
 
 it("accepts only host-owned memory artifact paths", () => {
-  for (const valid of ["memory/2026-08-20.md", "MEMORY.md", "USER.md", "users/person/USER.md"]) {
+  for (const valid of ["memory/2026-08-20.md", "MEMORY.md", "USER.md", "users/person/USER.md", "users/person/MEMORY.md"]) {
     expect(normalizePath(valid)).toBe(valid);
   }
   for (const invalid of [

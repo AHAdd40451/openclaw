@@ -94,6 +94,10 @@ describe("memory path provenance", () => {
     await check("users/person/notes.md", "untrusted");
     vi.mocked(readMemoryArtifactProvenance).mockResolvedValueOnce(untrustedProvenance);
     await check("users/person/USER.md", "untrusted");
+    // brainOS fork: a person's own MEMORY.md is curated like their USER.md, and still quarantinable.
+    await check("users/person/MEMORY.md", "agent");
+    vi.mocked(readMemoryArtifactProvenance).mockResolvedValueOnce(untrustedProvenance);
+    await check("users/person/MEMORY.md", "untrusted");
     await check("memory/2026-07-27.md", "agent");
     await check("memory/projects/notes.md", "agent");
     await check("DREAMS.md", "system");
