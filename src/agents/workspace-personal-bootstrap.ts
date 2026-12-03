@@ -36,11 +36,13 @@ export function isPersonalMemoryAgent(agentId?: string): boolean {
   if (!raw || !agentId) {
     return false;
   }
-  const list = raw
-    .split(",")
-    .map((entry) => entry.trim())
-    .filter(Boolean);
-  return list.includes("*") || list.includes(agentId);
+  const agents = new Set(
+    raw
+      .split(",")
+      .map((entry) => entry.trim())
+      .filter(Boolean),
+  );
+  return agents.has("*") || agents.has(agentId);
 }
 
 /** The requesting person's own MEMORY.md on a personal-memory agent. */
