@@ -27,7 +27,11 @@ import {
   resolveWorkspaceBootstrapPath,
   WORKSPACE_BOOTSTRAP_FILENAMES,
 } from "./workspace-bootstrap-policy.js";
-import { loadPersonalUserBootstrapFile } from "./workspace-personal-bootstrap.js";
+import {
+  isPersonalMemoryAgent,
+  loadPersonalMemoryBootstrapFile,
+  loadPersonalUserBootstrapFile,
+} from "./workspace-personal-bootstrap.js";
 import {
   DEFAULT_AGENTS_FILENAME,
   DEFAULT_BOOTSTRAP_FILENAME,
@@ -305,7 +309,8 @@ async function resolveBootstrapFiles(
       ? resolveAgentConfig(params.config, sessionAgentId)?.sharedUserDir
       : undefined;
   const sharedUserDir = configuredSharedUserDir && resolveUserPath(configuredSharedUserDir);
-  const [workspaceSetupCompleted, rawFiles, sharedUserFiles, personalFile] =
+  const personalMemoryAgent = isPersonalMemoryAgent(sessionAgentId);
+  const [workspaceSetupCompleted, rawFiles, sharedUserFiles, personalFile, personalMemoryFile] =
     await settleCurrentReadPreparations([
       isWorkspaceSetupCompletedForContext(params.workspaceDir, params.readOnlyState),
       loadWorkspaceBootstrapFiles(
@@ -320,6 +325,13 @@ async function resolveBootstrapFiles(
         params.bootstrapUserProfileId,
         params.warn,
       ),
+      personalMemoryAgent
+        ? loadPersonalMemoryBootstrapFile(
+            personalWorkspaceDir,
+            params.bootstrapUserProfileId,
+            params.warn,
+          )
+        : undefined,
     ] as const);
   for (const file of rawFiles) {
     file.origin = { kind: "agent-workspace", rootPath: resolveUserPath(params.workspaceDir) };
@@ -341,11 +353,25 @@ async function resolveBootstrapFiles(
   if (personalFile) {
     rawFiles.splice(userIndex < 0 ? rawFiles.length : userIndex + 1, 0, personalFile);
   }
+  // brainOS fork: an agent that serves many people never loads the shared root MEMORY.md; the
+  // requesting person's own users/<profileId>/MEMORY.md takes its place.
+  if (personalMemoryAgent) {
+    const memoryIndex = rawFiles.findIndex((file) => file.name === DEFAULT_MEMORY_FILENAME);
+    if (memoryIndex >= 0) {
+      rawFiles.splice(memoryIndex, 1);
+    }
+    if (personalMemoryFile) {
+      rawFiles.splice(memoryIndex < 0 ? rawFiles.length : memoryIndex, 0, personalMemoryFile);
+    }
+  }
   const ineligibleAutomaticMemoryFiles = await resolveIneligibleAutomaticMemoryFiles({
     files: rawFiles.filter(
       (file) =>
         file !== sharedUserFile &&
-        !(file === personalFile && personalWorkspaceDir !== resolveUserPath(params.workspaceDir)),
+        !(
+          (file === personalFile || file === personalMemoryFile) &&
+          personalWorkspaceDir !== resolveUserPath(params.workspaceDir)
+        ),
     ),
     workspaceDir: params.workspaceDir,
     config: params.config,

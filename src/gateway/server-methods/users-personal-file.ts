@@ -38,7 +38,11 @@ import { enqueueWorkspaceFileUpdate } from "./workspace-fs.js";
 
 class PersonalFileAccessError extends Error {}
 
-function preparePersonalFile(options: GatewayRequestHandlerOptions, requestedAgentId: string) {
+function preparePersonalFile(
+  options: GatewayRequestHandlerOptions,
+  requestedAgentId: string,
+  file: "USER.md" | "MEMORY.md" = "USER.md",
+) {
   const { client, context } = options;
   if (!listAgentIds(context.getRuntimeConfig()).includes(requestedAgentId)) {
     throw new PersonalFileAccessError(
@@ -179,16 +183,16 @@ function preparePersonalFile(options: GatewayRequestHandlerOptions, requestedAge
     }
   };
   assertCurrent();
-  return { agentId, profileId, workspaceDir, name: `users/${profileId}/USER.md`, assertCurrent };
+  return { agentId, profileId, workspaceDir, name: `users/${profileId}/${file}`, assertCurrent };
 }
 
 async function runPersonalFile(
   options: GatewayRequestHandlerOptions,
-  params: { agentId: string },
+  params: { agentId: string; file?: "USER.md" | "MEMORY.md" },
   write?: UsersPersonalFileSetParams,
 ) {
   try {
-    const target = preparePersonalFile(options, params.agentId);
+    const target = preparePersonalFile(options, params.agentId, params.file);
     const identity = { agentId: target.agentId, profileId: target.profileId };
     const fsRoot = await root(target.workspaceDir, {
       symlinks: "reject",

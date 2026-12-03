@@ -96,6 +96,7 @@ export const CORE_TOOL_DEFINITIONS = [
       ["memory_search", { pluginBuilt: true }],
       ["memory_get", { replay: "both", pluginBuilt: true }],
       ["personal_instructions", { profiles: ["coding", "messaging"], factoryFamily: "openclaw" }],
+      ["personal_memory", { profiles: ["coding", "messaging"], factoryFamily: "openclaw" }],
     ],
   ),
   ...coreTools("sessions", { profiles: ["coding", "messaging"], includeInOpenClawGroup: true }, [

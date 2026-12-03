@@ -15,6 +15,7 @@ const TOOL_REACTION_EMOJIS = new Map([
   ["write", "✍️"],
   ["edit", "📝"],
   ["personal_instructions", "📝"],
+  ["personal_memory", "📝"],
   ["presence", "🧩"],
   ["attach", "📎"],
   ["api", "🌐"],

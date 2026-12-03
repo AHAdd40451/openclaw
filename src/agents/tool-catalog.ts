@@ -68,6 +68,7 @@ const CORE_TOOL_DESCRIPTIONS = {
   memory_search: "Semantic search",
   memory_get: "Read memory files",
   personal_instructions: "Edit the requesting user’s personal instructions",
+  personal_memory: "Read or update the requesting user’s own memory",
   presence: "Online people, connected devices, recent activity, and connection location",
   sessions: "Session settings: label, pin, archive, groups",
   sessions_create: "Create an independent session, optionally starting work",
@@ -153,7 +154,8 @@ export function listCoreToolSections(params?: {
       .filter(
         (tool) =>
           (tool.id !== "agents_wait" || swarmEnabled) &&
-          (tool.id !== "personal_instructions" || params?.personalInstructionsEnabled === true),
+          ((tool.id !== "personal_instructions" && tool.id !== "personal_memory") ||
+            params?.personalInstructionsEnabled === true),
       )
       .map((tool) => ({
         id: tool.id,

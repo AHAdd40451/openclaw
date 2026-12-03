@@ -75,6 +75,7 @@ export const TOOL_DISPLAY_BASE = {
     write: displayTool("edit", "Write", ["path"]),
     edit: displayTool("penLine", "Edit", ["path"]),
     personal_instructions: displayTool("penLine", "Personal Instructions", ["action", "agentId"]),
+    personal_memory: displayTool("penLine", "Personal Memory", ["action", "agentId"]),
     presence: displayTool("radio", "Presence"),
     attach: displayTool("paperclip", "Attach", ["path", "url", "fileName"]),
     api: displayTool("globe", "API", ["url", "endpoint", "path", "method", "name"]),

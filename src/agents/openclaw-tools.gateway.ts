@@ -3,6 +3,7 @@ import type { AnyAgentTool } from "./tools/common.js";
 import { createGatewayTool } from "./tools/gateway-tool.js";
 import { createOpenClawDelegateToolsForRun } from "./tools/openclaw-delegate-tool.js";
 import { createPersonalInstructionsTool } from "./tools/personal-instructions-tool.js";
+import { createPersonalMemoryTool } from "./tools/personal-memory-tool.js";
 import { createPluginsTool } from "./tools/plugins-tool.js";
 import { createPresenceTool } from "./tools/presence-tool.js";
 
@@ -32,6 +33,8 @@ export function createHostedGatewayTools(
       senderIsOwner: options?.senderIsOwner,
     }),
     ...(preparedDelegateTools ?? createOpenClawDelegateToolsForRun({ ...options, sessionAgentId })),
-    ...(personalInstructionsEnabled ? [createPersonalInstructionsTool(sessionAgentId)] : []),
+    ...(personalInstructionsEnabled
+      ? [createPersonalInstructionsTool(sessionAgentId), createPersonalMemoryTool(sessionAgentId)]
+      : []),
   ];
 }

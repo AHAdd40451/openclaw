@@ -109,9 +109,17 @@ export const UsersListResultSchema = closedObject({
 });
 
 // The profile and relative path are derived from the authenticated connection.
-export const UsersPersonalFileGetParamsSchema = closedObject({ agentId: NonEmptyString });
+// brainOS fork: the person's own MEMORY.md sits next to their USER.md (multi-tenant memory).
+const PersonalFileNameSchema = Type.Optional(
+  Type.Union([Type.Literal("USER.md"), Type.Literal("MEMORY.md")]),
+);
+export const UsersPersonalFileGetParamsSchema = closedObject({
+  agentId: NonEmptyString,
+  file: PersonalFileNameSchema,
+});
 export const UsersPersonalFileSetParamsSchema = closedObject({
   agentId: NonEmptyString,
+  file: PersonalFileNameSchema,
   content: Type.String({ maxLength: 4_000 }),
   expectedHash: Type.Union([Type.String({ pattern: "^[a-f0-9]{64}$" }), Type.Null()]),
 });

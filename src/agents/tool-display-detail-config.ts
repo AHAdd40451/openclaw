@@ -16,6 +16,10 @@ const actionSpecs = {
     get: displayAction("read", ["agentId"]),
     set: displayAction("save", ["agentId"]),
   },
+  personal_memory: {
+    get: displayAction("read", ["agentId"]),
+    set: displayAction("save", ["agentId"]),
+  },
   browser: {
     status: displayAction("status"),
     start: displayAction("start"),

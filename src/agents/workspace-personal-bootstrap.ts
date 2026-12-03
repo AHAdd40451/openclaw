@@ -11,11 +11,50 @@ import {
   createLoadedWorkspaceBootstrapFile,
   readWorkspaceFileWithGuards,
 } from "./workspace-file-read.js";
-import { DEFAULT_USER_FILENAME, type WorkspaceBootstrapFile } from "./workspace.js";
+import {
+  DEFAULT_MEMORY_FILENAME,
+  DEFAULT_USER_FILENAME,
+  type WorkspaceBootstrapFile,
+} from "./workspace.js";
 
 /** Optional personal overlay; the caller supplies the session-selected human profile. */
 export async function loadPersonalUserBootstrapFile(
   dir: string,
+  profileId?: string,
+  warn?: (message: string) => void,
+): Promise<WorkspaceBootstrapFile | undefined> {
+  return loadPersonalBootstrapFile(dir, DEFAULT_USER_FILENAME, profileId, warn);
+}
+
+/**
+ * brainOS fork: agents that serve many people (OPENCLAW_PERSONAL_MEMORY_AGENTS, comma separated,
+ * "*" for all) keep memory per person in users/<profileId>/MEMORY.md instead of the shared root
+ * MEMORY.md, which such agents never load.
+ */
+export function isPersonalMemoryAgent(agentId?: string): boolean {
+  const raw = process.env.OPENCLAW_PERSONAL_MEMORY_AGENTS?.trim();
+  if (!raw || !agentId) {
+    return false;
+  }
+  const list = raw
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  return list.includes("*") || list.includes(agentId);
+}
+
+/** The requesting person's own MEMORY.md on a personal-memory agent. */
+export async function loadPersonalMemoryBootstrapFile(
+  dir: string,
+  profileId?: string,
+  warn?: (message: string) => void,
+): Promise<WorkspaceBootstrapFile | undefined> {
+  return loadPersonalBootstrapFile(dir, DEFAULT_MEMORY_FILENAME, profileId, warn);
+}
+
+async function loadPersonalBootstrapFile(
+  dir: string,
+  fileName: WorkspaceBootstrapFile["name"],
   profileId?: string,
   warn?: (message: string) => void,
 ): Promise<WorkspaceBootstrapFile | undefined> {
@@ -33,7 +72,7 @@ export async function loadPersonalUserBootstrapFile(
       return undefined;
     }
     const workspaceDir = resolveUserPath(dir);
-    const filePath = path.join(workspaceDir, "users", canonicalId, DEFAULT_USER_FILENAME);
+    const filePath = path.join(workspaceDir, "users", canonicalId, fileName);
     const loaded = await readWorkspaceFileWithGuards({
       filePath,
       workspaceDir,
@@ -41,7 +80,7 @@ export async function loadPersonalUserBootstrapFile(
     });
     if (!loaded.ok) {
       if (!isRootFileMissingFailure(loaded)) {
-        warn?.("Personal USER.md could not be read safely; using shared defaults.");
+        warn?.(`Personal ${fileName} could not be read safely; using shared defaults.`);
       }
       return undefined;
     }
@@ -52,7 +91,7 @@ export async function loadPersonalUserBootstrapFile(
     ) {
       return undefined;
     }
-    const file = createLoadedWorkspaceBootstrapFile(DEFAULT_USER_FILENAME, filePath, loaded, true);
+    const file = createLoadedWorkspaceBootstrapFile(fileName, filePath, loaded, true);
     file.origin = { kind: "personal", rootPath: path.dirname(filePath) };
     return file;
   } finally {
