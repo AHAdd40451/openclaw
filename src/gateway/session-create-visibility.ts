@@ -3,7 +3,11 @@ import type { ErrorShape, SessionVisibility } from "../../packages/gateway-proto
 import type { SessionEntry } from "../config/sessions/types.js";
 import type { CreateGatewaySessionParams } from "./session-create-service.types.js";
 import { invalidSessionRequest } from "./session-request-error.js";
-import { isSessionVisibilityAllowed, resolveSessionVisibility } from "./session-sharing-policy.js";
+import {
+  defaultSessionVisibility,
+  isSessionVisibilityAllowed,
+  resolveSessionVisibility,
+} from "./session-sharing-policy.js";
 
 export function resolveSessionCreateVisibility(
   params: Pick<
@@ -17,9 +21,17 @@ export function resolveSessionCreateVisibility(
     parentEntry?.visibility === "draft" &&
     (params.creation?.via === "spawn" ||
       (params.fork === true && params.creation?.via === "operator"));
+  // A configured non-shared default is written on the new entry, so it survives a later
+  // change of the environment default.
+  const configuredDefault = defaultSessionVisibility();
   const visibility =
     params.visibility ??
-    (existingEntry ? undefined : inheritedDraft ? "draft" : params.defaultVisibility);
+    (existingEntry
+      ? undefined
+      : inheritedDraft
+        ? "draft"
+        : (params.defaultVisibility ??
+          (configuredDefault === "shared" ? undefined : configuredDefault)));
   const cfg = params.getCurrentConfig?.() ?? params.cfg;
   if (visibility && !existingEntry && !isSessionVisibilityAllowed(cfg, visibility)) {
     const guidance =

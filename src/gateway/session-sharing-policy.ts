@@ -63,10 +63,23 @@ export type {
   SessionSharingTarget,
 } from "./session-sharing-target.types.js";
 
+const SESSION_VISIBILITIES: readonly SessionVisibility[] = ["shared", "read-only", "suggest", "draft"];
+
+/**
+ * The visibility of a session that never set one. Upstream: "shared". A multi-tenant Gateway
+ * (brainOS) sets OPENCLAW_DEFAULT_SESSION_VISIBILITY=draft so every session that was not
+ * explicitly shared stays with its creator (and Gateway admins), whatever path created it:
+ * sessions.create, a first message, cron, channels or spawned work.
+ */
+export function defaultSessionVisibility(): SessionVisibility {
+  const raw = process.env.OPENCLAW_DEFAULT_SESSION_VISIBILITY?.trim().toLowerCase();
+  return SESSION_VISIBILITIES.includes(raw as SessionVisibility) ? (raw as SessionVisibility) : "shared";
+}
+
 export function resolveSessionVisibility(
   entry: Pick<SessionEntry, "visibility">,
 ): SessionVisibility {
-  return entry.visibility ?? "shared";
+  return entry.visibility ?? defaultSessionVisibility();
 }
 
 /** Successful send admission for this exact target; private to the retained invocation. */
