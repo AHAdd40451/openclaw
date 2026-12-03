@@ -752,6 +752,11 @@ export function isUsersUnlinkAuthProfileParams(
 ): value is import("typebox").Static<
   typeof import("../../schema-modules.js").UsersUnlinkAuthProfileParamsSchema
 >;
+export function isUsersDeleteModelAccountParams(
+  value: unknown,
+): value is import("typebox").Static<
+  typeof import("../../schema-modules.js").UsersDeleteModelAccountParamsSchema
+>;
 export function isChatHistoryParams(
   value: unknown,
 ): value is import("typebox").Static<

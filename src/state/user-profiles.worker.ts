@@ -16,6 +16,7 @@ import {
   connectUserModelAccount,
   enrollPersonalAuthProfileAuthorizationInDatabase,
   clearUserProfileAuthLink,
+  deleteUserModelAccount,
   setUserProfileAuthLink,
   listUserModelAccounts,
   readSelectedUserModelAccount,
@@ -241,6 +242,13 @@ export const userProfileOperations = {
       options,
       assertCurrent,
     ) => clearUserProfileAuthLink({ ...input, assertCurrent }, options),
+  ),
+  "userProfiles.modelAccount.delete": accountWrite(
+    (
+      input: Omit<Parameters<typeof deleteUserModelAccount>[0], "assertCurrent">,
+      options,
+      assertCurrent,
+    ) => deleteUserModelAccount({ ...input, assertCurrent }, options),
   ),
   "userProfiles.modelAccount.list": (
     input: Parameters<typeof listUserModelAccounts>[0],

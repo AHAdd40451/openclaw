@@ -21,6 +21,7 @@ import {
   validateUsersListAuthLinksParams,
   validateUsersLinkAuthProfileParams,
   validateUsersUnlinkAuthProfileParams,
+  validateUsersDeleteModelAccountParams,
   validateUsersListModelAccountsParams,
   validateUsersSelectModelAccountParams,
   type UsersLinkChannelIdentityParams,
@@ -251,6 +252,11 @@ export const usersHandlers: GatewayRequestHandlers = {
     "users.unlinkAuthProfile",
     validateUsersUnlinkAuthProfileParams,
     (service, action, params) => service.unlinkAsync(action, params.provider),
+  ),
+  "users.deleteModelAccount": connectHandler(
+    "users.deleteModelAccount",
+    validateUsersDeleteModelAccountParams,
+    (service, action, params) => service.deleteAsync(action, params.authProfileId),
   ),
   "users.listModelAccounts": connectHandler(
     "users.listModelAccounts",

@@ -52,6 +52,7 @@ export {
   isUsersAuthConnectCancelParams,
   isUsersLinkAuthProfileParams,
   isUsersUnlinkAuthProfileParams,
+  isUsersDeleteModelAccountParams,
   isChatHistoryParams,
   isChatStartupParams,
   isChatMetadataParams,

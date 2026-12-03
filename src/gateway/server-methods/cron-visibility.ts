@@ -6,6 +6,7 @@ import type { CronJob } from "../../cron/types.js";
 import { isIncognitoSessionKey, parseAgentSessionKey } from "../../routing/session-key.js";
 import { getCronManagementAuthority } from "../cron-creator-authority-grant.js";
 import { requireSessionRowProjection } from "../session-row-projection-access.js";
+import { defaultSessionVisibility } from "../session-sharing-policy.js";
 import { prepareProjectedSessionSharing } from "../session-sharing.js";
 import { resolveSessionStoreIdentity } from "../session-store-key.js";
 import { resolveCronJobOwnerAgentId } from "./cron-caller-scope.js";
@@ -19,6 +20,12 @@ function resolveCronEntryFilter(client: GatewayClient | null, cfg: OpenClawConfi
     return undefined;
   }
   const sharing = prepareProjectedSessionSharing({ client, cfg, isMember: () => false });
+  // brainOS fork: in multi-tenant mode (sessions private by default) every non-admin identity
+  // sees only jobs whose target session it may see; upstream filtered only "none"/"invited" role
+  // caps, so any operator.read caller listed every person's jobs. Admins get no entryFilter.
+  if (defaultSessionVisibility() === "draft") {
+    return sharing.entryFilter;
+  }
   return sharing.sessionCap === "none" || sharing.sessionCap === "invited"
     ? sharing.entryFilter
     : undefined;

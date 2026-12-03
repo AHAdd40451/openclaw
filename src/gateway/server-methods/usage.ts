@@ -35,6 +35,7 @@ import {
   getSessionRowProjection,
   requireSessionRowProjection,
 } from "../session-row-projection-access.js";
+import { defaultSessionVisibility } from "../session-sharing-policy.js";
 import {
   prepareSessionMutationFacts,
   SessionMutationFactsUnavailableError,
@@ -110,8 +111,15 @@ export const usageHandlers: GatewayRequestHandlers = {
     const { interpretation: dateInterpretation, range } = dateRange;
     const config = context.getRuntimeConfig();
     const sessionCap = operatorSessionCap(client ?? null, config);
+    // brainOS fork, multi-tenant mode: every non-admin caller sees usage only for sessions it may list (upstream
+    // filtered only "none"/"invited" role caps, so any operator.read caller saw every session's
+    // usage, including other people's private drafts). Admins and identity-less callers keep the
+    // upstream behavior through createSessionListEntryFilter returning undefined.
+    const listFilterApplies =
+      defaultSessionVisibility() === "draft" &&
+      createSessionListEntryFilter({ client: client ?? null, cfg: config }) !== undefined;
     const visibilityFilter: Parameters<typeof selectUsageSessions>[0]["visibilityFilter"] =
-      sessionCap === "none" || sessionCap === "invited"
+      sessionCap === "none" || sessionCap === "invited" || listFilterApplies
         ? (key, entry, target) =>
             createSessionListEntryFilter({
               client: client ?? null,
@@ -127,7 +135,13 @@ export const usageHandlers: GatewayRequestHandlers = {
             })?.(key, entry) !== false
         : undefined;
     const profileId = gatewayClientSessionCreator(client ?? null)?.id;
-    const visibilityIdentity = sessionCap && profileId ? `${profileId}:${sessionCap}` : undefined;
+    // The result cache is keyed by who may see what; a filtered caller never shares a cached result.
+    const visibilityIdentity =
+      sessionCap && profileId
+        ? `${profileId}:${sessionCap}`
+        : listFilterApplies
+          ? `${profileId ?? "anonymous"}:listed`
+          : undefined;
     const { startMs, endMs, includeUntimestamped } = range;
     const dayBucket = resolveDayBucket(dateInterpretation, range.civilDays);
     const limit = p.projection === "overview" ? 50 : (p.limit ?? 50);
@@ -617,12 +631,13 @@ export const usageHandlers: GatewayRequestHandlers = {
       contextReads.forEach((read) => read?.release());
     }
   }),
-  "sessions.usage.timeseries": async ({ respond, params, context }) => {
+  "sessions.usage.timeseries": async ({ respond, params, context, client }) => {
     const resolved = await resolveSessionUsageFileOrRespond(
       params,
       "timeseries",
       respond,
       context.getRuntimeConfig(),
+      client ?? null,
     );
     if (!resolved) {
       return;
@@ -668,7 +683,7 @@ export const usageHandlers: GatewayRequestHandlers = {
 
     respond(true, timeseries, undefined);
   },
-  "sessions.usage.logs": async ({ respond, params, context }) => {
+  "sessions.usage.logs": async ({ respond, params, context, client }) => {
     const limit =
       typeof params?.limit === "number" && Number.isFinite(params.limit)
         ? Math.min(params.limit, 1000)
@@ -679,6 +694,7 @@ export const usageHandlers: GatewayRequestHandlers = {
       "logs",
       respond,
       context.getRuntimeConfig(),
+      client ?? null,
     );
     if (!resolved) {
       return;

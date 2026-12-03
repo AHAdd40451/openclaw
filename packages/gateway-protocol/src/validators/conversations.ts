@@ -210,6 +210,10 @@ export const validateUsersUnlinkAuthProfileParams = createProtocolValidator(
   S.UsersUnlinkAuthProfileParamsSchema,
   Checks.isUsersUnlinkAuthProfileParams,
 );
+export const validateUsersDeleteModelAccountParams = createProtocolValidator(
+  S.UsersDeleteModelAccountParamsSchema,
+  Checks.isUsersDeleteModelAccountParams,
+);
 export const validateChatHistoryParams = createProtocolValidator(
   S.ChatHistoryParamsSchema,
   Checks.isChatHistoryParams,

@@ -28,7 +28,8 @@ type AccountOptions = Pick<OpenClawStateDatabaseOptions, "path" | "env"> & {
 type Mutation =
   | "userProfiles.modelAccount.connect"
   | "userProfiles.modelAccount.link"
-  | "userProfiles.modelAccount.unlink";
+  | "userProfiles.modelAccount.unlink"
+  | "userProfiles.modelAccount.delete";
 
 function mutationAdmission(
   context: OpenClawStateWorkerContext,
@@ -178,6 +179,20 @@ export function clearUserProfileAuthLinkAsync(
 ) {
   const { assertCurrent, ...input } = params;
   return mutate("userProfiles.modelAccount.unlink", input, assertCurrent, options);
+}
+
+/** brainOS fork: deletes one of the person's own saved accounts (secret wiped, links cleared). */
+export function deleteUserModelAccountAsync(
+  params: {
+    profileId: string;
+    authProfileId: string;
+    assertCurrent: (roles?: readonly ModelAccountRole[]) => void;
+    authorityProfileIds?: readonly string[];
+  },
+  options: AccountOptions = {},
+) {
+  const { assertCurrent, ...input } = params;
+  return mutate("userProfiles.modelAccount.delete", input, assertCurrent, options);
 }
 
 async function read<

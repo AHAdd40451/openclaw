@@ -4,9 +4,10 @@ import type { OpenClawConfig } from "../../config/types.openclaw.js";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
 import { operatorSessionCap } from "../operator-role-policy.js";
 import { resolveRequestedSessionAgentId } from "../session-request-agent.js";
-import { isGatewayAdmin } from "../session-sharing.js";
+import { defaultSessionVisibility } from "../session-sharing-policy.js";
+import { createSessionListEntryFilter, isGatewayAdmin } from "../session-sharing.js";
 import { respondError } from "./response.js";
-import type { RespondFn } from "./types.js";
+import type { GatewayClient, RespondFn } from "./types.js";
 import {
   resolveDateInterpretation,
   resolveDateRange,
@@ -23,6 +24,7 @@ export async function resolveSessionUsageFileOrRespond(
   detail: "timeseries" | "logs",
   respond: RespondFn,
   config: OpenClawConfig,
+  client?: GatewayClient | null,
 ) {
   const key = normalizeOptionalString(params?.key);
   if (!key) {
@@ -43,6 +45,15 @@ export async function resolveSessionUsageFileOrRespond(
     resolved = await resolveSessionUsageTarget(key, config, sessionOwner.agentId);
   } catch {
     getAsyncWorkSignal()?.throwIfAborted();
+    resolved = undefined;
+  }
+  // brainOS fork: a caller reads one session's usage timeline or logs only when it may list that
+  // session. A hidden session answers exactly like a missing one.
+  const listFilter =
+    client === undefined || defaultSessionVisibility() !== "draft"
+      ? undefined
+      : createSessionListEntryFilter({ client, cfg: config });
+  if (resolved && listFilter && (!resolved.entry || listFilter(key, resolved.entry) === false)) {
     resolved = undefined;
   }
   if (!resolved) {
@@ -80,7 +91,10 @@ export const usageCostHandler = withUsageRequestBudget(
     const config = context.getRuntimeConfig();
     if (
       !isGatewayAdmin(client ?? null) &&
-      ["none", "invited"].includes(operatorSessionCap(client ?? null, config) ?? "")
+      (["none", "invited"].includes(operatorSessionCap(client ?? null, config) ?? "") ||
+        // brainOS fork, multi-tenant mode: Gateway-wide cost includes other people's private sessions.
+        (defaultSessionVisibility() === "draft" &&
+          createSessionListEntryFilter({ client: client ?? null, cfg: config }) !== undefined))
     ) {
       respondError(
         respond,

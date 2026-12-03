@@ -237,6 +237,15 @@ export const UsersSelectModelAccountResultSchema = closedObject({
   links: Type.Array(UserProfileAuthLinkSchema),
 });
 
+/** brainOS fork: delete one of the caller's own saved model accounts. */
+export const UsersDeleteModelAccountParamsSchema = closedObject({
+  profileId: Type.Optional(UserProfileIdSchema),
+  authProfileId: ModelAuthProfileIdSchema,
+});
+export const UsersDeleteModelAccountResultSchema = closedObject({
+  links: Type.Array(UserProfileAuthLinkSchema),
+});
+
 export const UsersListAuthLinksParamsSchema = closedObject({ profileId: UserProfileIdSchema });
 export const UsersListAuthLinksResultSchema = closedObject({
   links: Type.Array(UserProfileAuthLinkSchema),
@@ -389,6 +398,8 @@ export type UsersListModelAccountsParams = Static<typeof UsersListModelAccountsP
 export type UsersListModelAccountsResult = Static<typeof UsersListModelAccountsResultSchema>;
 export type UsersSelectModelAccountParams = Static<typeof UsersSelectModelAccountParamsSchema>;
 export type UsersSelectModelAccountResult = Static<typeof UsersSelectModelAccountResultSchema>;
+export type UsersDeleteModelAccountParams = Static<typeof UsersDeleteModelAccountParamsSchema>;
+export type UsersDeleteModelAccountResult = Static<typeof UsersDeleteModelAccountResultSchema>;
 
 export type UsersAuthConnectStartParams = Static<typeof UsersAuthConnectStartParamsSchema>;
 export type UsersAuthConnectStartResult = Static<typeof UsersAuthConnectStartResultSchema>;

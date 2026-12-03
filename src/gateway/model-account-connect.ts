@@ -30,6 +30,7 @@ import { isUserModelAuthProfileId } from "../state/user-model-account-id.js";
 import {
   clearUserProfileAuthLinkAsync,
   connectUserModelAccountAsync,
+  deleteUserModelAccountAsync,
   listUserModelAccountsAsync,
   listUserProfileAuthLinksAsync,
   readUserModelAccountSummaryAsync,
@@ -407,6 +408,32 @@ export function createModelAccountConnectService(options: {
       provider: string,
     ): Promise<UsersUnlinkAuthProfileResult> {
       return changeLink(action, "unlink", provider);
+    },
+    /** brainOS fork: delete one of the caller's own saved accounts. */
+    async deleteAsync(
+      action: ModelAccountConnectWorkerAction,
+      authProfileId: string,
+    ): Promise<UsersUnlinkAuthProfileResult> {
+      assertRunning(action);
+      const context = captureOpenClawStateWorkerContext();
+      const previous = [...operations.values()];
+      return retainWrite(async () => {
+        const provider = await resolveOwnedAccountProvider(action.owner, authProfileId, context);
+        action.assertCurrent();
+        const links = await deleteUserModelAccountAsync(
+          {
+            profileId: action.owner,
+            authProfileId,
+            authorityProfileIds: action.actorProfileId ? [action.actorProfileId] : [],
+            assertCurrent: action.assertCurrent,
+          },
+          { context },
+        );
+        supersede(action.owner, provider, previous);
+        options.onChanged?.();
+        action.assertCurrent();
+        return { links };
+      });
     },
     async listAsync(
       action: ModelAccountConnectAction,
