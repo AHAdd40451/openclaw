@@ -5,7 +5,10 @@ import { root as fsRoot } from "../infra/fs-safe.js";
 import { logWarn } from "../logger.js";
 import { getPluginToolMeta } from "../plugins/tool-metadata.js";
 import { copyAgentToolMetadata } from "./agent-tool-metadata.js";
-import type { MemoryFlushToolRunContext } from "./agent-tools.memory-flush.types.js";
+import {
+  PERSONAL_MEMORY_FLUSH_OWNER,
+  type MemoryFlushToolRunContext,
+} from "./agent-tools.memory-flush.types.js";
 import { messageProviderExcludesTool } from "./agent-tools.message-provider-policy.js";
 import type { OpenClawCodingToolsOptions } from "./agent-tools.options.js";
 import {
@@ -23,8 +26,32 @@ import { resolveSandboxFileMutationQueueKey } from "./sandbox/file-mutation-iden
 import type { SandboxFsBridge } from "./sandbox/fs-bridge.js";
 import { withFileMutationQueueKeyResolution } from "./sessions/tools/file-mutation-queue.js";
 import { isToolResultError } from "./tool-result-error.js";
+import { createFlushPersonalMemoryTool } from "./tools/personal-memory-tool.js";
+
+/** The flush owner of a tool: its plugin, or the per-person flush for the core personal_memory tool. */
+function memoryFlushToolOwner(tool: AnyAgentTool): string | undefined {
+  return (
+    getPluginToolMeta(tool)?.pluginId ??
+    (tool.name === "personal_memory" ? PERSONAL_MEMORY_FLUSH_OWNER : undefined)
+  );
+}
 
 type MemoryFlushToolProjection = MemoryFlushAppendOnlyWriteOptions | MemoryFlushToolRunContext;
+
+/** brainOS fork: a per-person flush gets personal_memory bound to the session's own person. */
+export function withPersonalFlushTool(
+  tools: AnyAgentTool[],
+  options: OpenClawCodingToolsOptions | undefined,
+): AnyAgentTool[] {
+  const personal = options?.memoryFlushTools?.personal;
+  if (!personal || !options?.config) {
+    return tools;
+  }
+  return [
+    ...tools.filter((tool) => tool.name !== "personal_memory"),
+    createFlushPersonalMemoryTool({ config: options.config, ...personal }),
+  ];
+}
 
 /** Validate the memory trigger's persistence arm and expose its plugin identity. */
 export function resolveMemoryFlushToolSetup(options?: OpenClawCodingToolsOptions) {
@@ -109,7 +136,7 @@ export function projectMemoryFlushTools(
       if (tool.name === "read") {
         return [tool];
       }
-      const owner = getPluginToolMeta(tool)?.pluginId;
+      const owner = memoryFlushToolOwner(tool);
       if (owner !== projection.ownerPluginId) {
         return [];
       }
@@ -137,7 +164,7 @@ export function assertMemoryFlushPersistenceToolAvailable(
   }
   const availableNames = new Set(
     tools
-      .filter((tool) => getPluginToolMeta(tool)?.pluginId === context.ownerPluginId)
+      .filter((tool) => memoryFlushToolOwner(tool) === context.ownerPluginId)
       .map((tool) => tool.name),
   );
   const isPersistenceToolAvailable = (name: string) => name !== "read" && availableNames.has(name);

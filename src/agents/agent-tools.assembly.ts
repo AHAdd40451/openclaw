@@ -40,6 +40,7 @@ import {
   projectMemoryFlushTools,
   resolveMemoryFlushToolSetup,
   warnIfMemoryFlushFileWriterUnavailable,
+  withPersonalFlushTool,
 } from "./agent-tools.memory-flush.js";
 import { filterToolsByMessageProvider } from "./agent-tools.message-provider-policy.js";
 import { applyModelProviderToolPolicy } from "./agent-tools.model-provider-policy.js";
@@ -558,7 +559,7 @@ export function* assembleOpenClawCodingTools(
       ? tools.find((tool) => tool.name === "structured_output")
       : undefined;
   const toolsForMemoryFlush = projectMemoryFlushTools(
-    tools,
+    withPersonalFlushTool(tools, isMemoryFlushRun ? options : undefined),
     isMemoryFlushRun && memoryFlushWritePath
       ? {
           root: sandboxRoot ?? workspaceRoot,

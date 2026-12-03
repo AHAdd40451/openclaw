@@ -19,6 +19,7 @@ import {
   resolvePersistedSessionRuntimeId,
   resolveSessionRuntimeOverrideForProvider,
 } from "../../agents/session-runtime-compat.js";
+import { isPersonalMemoryAgent } from "../../agents/workspace-personal-bootstrap.js";
 import {
   resolveAgentIdFromSessionKey,
   resolveFreshSessionTotalTokens,
@@ -78,6 +79,7 @@ import {
   isToolsMemoryFlushPlan,
   memoryFlushResultIsSilent,
   resolveMemoryFlushPlanForRun,
+  toPersonalMemoryFlushResolution,
   type MemoryFlushPlanForRunResolution,
 } from "./memory-flush-plan.js";
 import {
@@ -532,6 +534,9 @@ export async function runMemoryFlushIfNeeded(
   let memoryFlushResolution: MemoryFlushPlanForRunResolution | null;
   try {
     memoryFlushResolution = resolveMemoryFlushPlanForRun({ cfg: params.cfg, contextWindowTokens });
+    if (memoryFlushResolution && isPersonalMemoryAgent(params.followupRun.run.agentId)) {
+      memoryFlushResolution = toPersonalMemoryFlushResolution(memoryFlushResolution);
+    }
   } catch (error) {
     return await recordFailure(error);
   }

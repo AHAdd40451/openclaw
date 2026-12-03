@@ -1,11 +1,15 @@
 import { prepareSystemAgentRunAdmission } from "../../agents/admitted-run-context.js";
 import { resolveDefaultAgentId } from "../../agents/agent-scope-config.js";
-import type { MemoryFlushToolRunContext } from "../../agents/agent-tools.memory-flush.types.js";
+import {
+  PERSONAL_MEMORY_FLUSH_OWNER,
+  type MemoryFlushToolRunContext,
+} from "../../agents/agent-tools.memory-flush.types.js";
 import { filterToolsByMessageProvider } from "../../agents/agent-tools.message-provider-policy.js";
 import { prepareConversationCapabilityProfile } from "../../agents/conversation-capability-profile.js";
 import { projectConversationToolNames } from "../../agents/conversation-tool-policy-pipeline.js";
 import type { SandboxToolPolicy } from "../../agents/sandbox/types.js";
 import { createSessionMaintenanceFollowup } from "../../agents/session-maintenance/run.js";
+import { sessionPersonalProfileId } from "../../config/sessions/session-entry-provenance.js";
 import { resolveSessionStorePathForScope } from "../../config/sessions/session-store-path.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import type { OpenClawConfig } from "../../config/types.openclaw.js";
@@ -105,14 +109,30 @@ export async function prepareMemoryFlushAttempt(params: {
       return null;
     }
   }
+  // The per-person flush writes only the source session's own person; a session without one
+  // (an admin or host turn) has nobody's memory to flush.
+  const personalProfileId =
+    resolution.pluginId === PERSONAL_MEMORY_FLUSH_OWNER
+      ? sessionPersonalProfileId(sessionEntry)
+      : undefined;
+  if (resolution.pluginId === PERSONAL_MEMORY_FLUSH_OWNER && !personalProfileId) {
+    log.debug("memory flush skipped: per-person flush without a session person", {
+      event: "memory_flush_no_person",
+      sourceSessionKey: sessionKey,
+    });
+    return null;
+  }
   params.assertCurrent();
   const sourceStorePath = resolveSessionStorePathForScope(
     { agentId, sessionKey, storePath: params.storePath },
     params.cfg,
   );
-  // Only a native provider consumes audiences; other tool-plan owners resolve none.
+  // Only a native provider consumes audiences; other tool-plan owners resolve none. The
+  // per-person flush (brainOS fork) writes through the Gateway as the requesting person.
   const sourceAudience =
-    isToolsMemoryFlushPlan(plan) && getMemoryProviderRuntime()
+    isToolsMemoryFlushPlan(plan) &&
+    resolution.pluginId !== PERSONAL_MEMORY_FLUSH_OWNER &&
+    getMemoryProviderRuntime()
       ? await resolveMemoryAudienceFromEntry(
           {
             agentId,
@@ -196,6 +216,7 @@ export async function prepareMemoryFlushAttempt(params: {
           persistenceToolNames: plan.persistenceToolNames,
           lookupToolNames: plan.lookupToolNames,
           recordPersistenceToolSuccess: params.recordPersistenceToolSuccess,
+          ...(personalProfileId ? { personal: { agentId, profileId: personalProfileId } } : {}),
         }
       : undefined;
     const preparedRunAdmission = prepareSystemAgentRunAdmission(
