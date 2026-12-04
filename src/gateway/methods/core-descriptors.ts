@@ -746,5 +746,11 @@ export const CORE_GATEWAY_METHOD_SPECS = [
   ["accounts.register", "users", "operator.admin", "2026.11"],
   ["accounts.login", "users", "operator.admin", "2026.11"],
   ["accounts.setPassword", "users", "operator.admin", "2026.11"],
+  // brainOS fork (Phase 6.3): the device bridge, for the trusted front end only.
+  ["brainos.devices.call", "users", "operator.admin", "2026.11"],
+  ["brainos.devices.list", "users", "operator.admin", "2026.11"],
+  ["brainos.devices.notify", "users", "operator.admin", "2026.11"],
+  ["brainos.devices.revoke", "users", "operator.admin", "2026.11"],
+  ["brainos.bridge.drain", "users", "operator.admin", "2026.11"],
   ...CORE_GATEWAY_METHOD_SPECS_APPENDED,
 ] as const satisfies readonly CoreGatewayMethodSpecRow[];

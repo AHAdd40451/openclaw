@@ -115,6 +115,11 @@ export type GatewayCoreRequestParams = {
   "accounts.register": UsersSchema.AccountsRegisterParams;
   "accounts.login": UsersSchema.AccountsLoginParams;
   "accounts.setPassword": UsersSchema.AccountsSetPasswordParams;
+  "brainos.devices.call": UsersSchema.BrainosDevicesCallParams;
+  "brainos.devices.list": UsersSchema.BrainosDevicesListParams;
+  "brainos.devices.notify": UsersSchema.BrainosDevicesNotifyParams;
+  "brainos.devices.revoke": UsersSchema.BrainosDevicesRevokeParams;
+  "brainos.bridge.drain": UsersSchema.BrainosBridgeDrainParams;
   "users.channelIdentity": Static<typeof UsersSchema.UsersChannelIdentityParamsSchema>;
   "users.github.status": Static<typeof UsersSchema.UsersGitHubStatusParamsSchema>;
   "users.github.authorize.start": Static<typeof UsersSchema.UsersGitHubAuthorizeStartParamsSchema>;

@@ -1,6 +1,7 @@
 import type { IncomingMessage, Server as HttpServer } from "node:http";
 import type { Duplex } from "node:stream";
 import type { WebSocketServer } from "ws";
+import { handleBrainosBridgeUpgrade } from "../brainos/device-bridge.js";
 import { getRuntimeConfig } from "../config/io.js";
 import {
   createDiagnosticTraceContext,
@@ -204,6 +205,10 @@ export function attachGatewayUpgradeHandler(opts: {
   const handle = async (req: IncomingMessage, socket: Duplex, head: Buffer): Promise<void> => {
     // Node releases socket errors before routing can await a plugin or authenticate.
     socket.once("error", () => socket.destroy());
+    // brainOS fork (Phase 6.3): the brainOS apps' device bridge, signed in with their brainOS token.
+    if (handleBrainosBridgeUpgrade(req, socket, head)) {
+      return;
+    }
     const remoteIngress = getRemoteControlUiIngressContext(req);
     // Listener-owned pre-handlers (remote Control UI, OpenClaw ID tunnel) assign first.
     if (!readGatewayIngressTransport(req)) {

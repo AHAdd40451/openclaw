@@ -226,6 +226,26 @@ export const validateAccountsSetPasswordParams = createProtocolValidator(
   S.AccountsSetPasswordParamsSchema,
   Checks.isAccountsSetPasswordParams,
 );
+export const validateBrainosDevicesCallParams = createProtocolValidator(
+  S.BrainosDevicesCallParamsSchema,
+  Checks.isBrainosDevicesCallParams,
+);
+export const validateBrainosDevicesListParams = createProtocolValidator(
+  S.BrainosDevicesListParamsSchema,
+  Checks.isBrainosDevicesListParams,
+);
+export const validateBrainosDevicesNotifyParams = createProtocolValidator(
+  S.BrainosDevicesNotifyParamsSchema,
+  Checks.isBrainosDevicesNotifyParams,
+);
+export const validateBrainosDevicesRevokeParams = createProtocolValidator(
+  S.BrainosDevicesRevokeParamsSchema,
+  Checks.isBrainosDevicesRevokeParams,
+);
+export const validateBrainosBridgeDrainParams = createProtocolValidator(
+  S.BrainosBridgeDrainParamsSchema,
+  Checks.isBrainosBridgeDrainParams,
+);
 export const validateChatHistoryParams = createProtocolValidator(
   S.ChatHistoryParamsSchema,
   Checks.isChatHistoryParams,

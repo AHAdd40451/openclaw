@@ -265,6 +265,31 @@ export const AccountsSetPasswordParamsSchema = closedObject({
 });
 export const AccountsSetPasswordResultSchema = closedObject({ profileId: UserProfileIdSchema });
 
+/** brainOS fork (Phase 6.3): the device bridge, for the trusted front end (admin) during the move. */
+const BridgeClientSchema = Type.Union([
+  Type.Literal("browser"),
+  Type.Literal("vscode"),
+  Type.Literal("desktop"),
+]);
+export const BrainosDevicesCallParamsSchema = closedObject({
+  email: AccountEmailSchema,
+  client: BridgeClientSchema,
+  action: Type.String({ minLength: 1, maxLength: 120 }),
+  params: Type.Optional(Type.Unknown()),
+  timeoutMs: Type.Optional(Type.Integer({ minimum: 1000, maximum: 30 * 60 * 1000 })),
+});
+export const BrainosDevicesListParamsSchema = closedObject({ email: AccountEmailSchema });
+export const BrainosDevicesNotifyParamsSchema = closedObject({
+  email: AccountEmailSchema,
+  client: BridgeClientSchema,
+  message: Type.Record(Type.String(), Type.Unknown()),
+});
+export const BrainosDevicesRevokeParamsSchema = closedObject({
+  email: AccountEmailSchema,
+  deviceId: Type.String({ minLength: 1, maxLength: 120 }),
+});
+export const BrainosBridgeDrainParamsSchema = closedObject({});
+
 /** brainOS fork: delete one of the caller's own saved model accounts. */
 export const UsersDeleteModelAccountParamsSchema = closedObject({
   profileId: Type.Optional(UserProfileIdSchema),
@@ -426,6 +451,11 @@ export type UsersListModelAccountsParams = Static<typeof UsersListModelAccountsP
 export type UsersListModelAccountsResult = Static<typeof UsersListModelAccountsResultSchema>;
 export type UsersSelectModelAccountParams = Static<typeof UsersSelectModelAccountParamsSchema>;
 export type UsersSelectModelAccountResult = Static<typeof UsersSelectModelAccountResultSchema>;
+export type BrainosDevicesCallParams = Static<typeof BrainosDevicesCallParamsSchema>;
+export type BrainosDevicesListParams = Static<typeof BrainosDevicesListParamsSchema>;
+export type BrainosDevicesNotifyParams = Static<typeof BrainosDevicesNotifyParamsSchema>;
+export type BrainosDevicesRevokeParams = Static<typeof BrainosDevicesRevokeParamsSchema>;
+export type BrainosBridgeDrainParams = Static<typeof BrainosBridgeDrainParamsSchema>;
 export type AccountsRegisterParams = Static<typeof AccountsRegisterParamsSchema>;
 export type AccountsLoginParams = Static<typeof AccountsLoginParamsSchema>;
 export type AccountsLoginResult = Static<typeof AccountsLoginResultSchema>;

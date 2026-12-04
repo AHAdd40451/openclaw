@@ -78,6 +78,7 @@ import { broadcastChatMetadataChanged } from "../server-chat-metadata-lifecycle.
 import { holdGatewayPolicyResponse } from "../server/ws-policy-close.js";
 import { SessionMutationAuthorizationChangedError } from "../session-mutation-authorization-error.js";
 import { accountsHandlers } from "./accounts.js";
+import { brainosDevicesHandlers } from "./brainos-devices.js";
 import {
   authenticatedProfileUnavailableError,
   isGatewayClientProfilePending,
@@ -367,6 +368,7 @@ export const usersHandlers: GatewayRequestHandlers = {
   ),
   ...usersPersonalFileHandlers,
   ...accountsHandlers,
+  ...brainosDevicesHandlers,
   ...usersChannelIdentityHandlers,
   ...usersBackgroundHandlers,
   "users.list": defineValidatedGatewayHandler(

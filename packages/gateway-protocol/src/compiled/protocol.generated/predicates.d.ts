@@ -772,6 +772,31 @@ export function isAccountsSetPasswordParams(
 ): value is import("typebox").Static<
   typeof import("../../schema-modules.js").AccountsSetPasswordParamsSchema
 >;
+export function isBrainosDevicesCallParams(
+  value: unknown,
+): value is import("typebox").Static<
+  typeof import("../../schema-modules.js").BrainosDevicesCallParamsSchema
+>;
+export function isBrainosDevicesListParams(
+  value: unknown,
+): value is import("typebox").Static<
+  typeof import("../../schema-modules.js").BrainosDevicesListParamsSchema
+>;
+export function isBrainosDevicesNotifyParams(
+  value: unknown,
+): value is import("typebox").Static<
+  typeof import("../../schema-modules.js").BrainosDevicesNotifyParamsSchema
+>;
+export function isBrainosDevicesRevokeParams(
+  value: unknown,
+): value is import("typebox").Static<
+  typeof import("../../schema-modules.js").BrainosDevicesRevokeParamsSchema
+>;
+export function isBrainosBridgeDrainParams(
+  value: unknown,
+): value is import("typebox").Static<
+  typeof import("../../schema-modules.js").BrainosBridgeDrainParamsSchema
+>;
 export function isChatHistoryParams(
   value: unknown,
 ): value is import("typebox").Static<
