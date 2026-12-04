@@ -289,6 +289,14 @@ export const BrainosDevicesRevokeParamsSchema = closedObject({
   deviceId: Type.String({ minLength: 1, maxLength: 120 }),
 });
 export const BrainosBridgeDrainParamsSchema = closedObject({});
+/** brainOS fork (Phase 6.6): one brainOS database operation (docdb), for the trusted front end. */
+export const BrainosDbExecParamsSchema = closedObject({
+  db: Type.String({ minLength: 1, maxLength: 120 }),
+  coll: Type.String({ minLength: 1, maxLength: 120 }),
+  op: Type.String({ minLength: 1, maxLength: 40 }),
+  args: Type.Optional(Type.Record(Type.String(), Type.Unknown())),
+});
+
 /** The requesting person's own devices (their agent tools); never someone else's. */
 export const BrainosDevicesMineCallParamsSchema = closedObject({
   client: BridgeClientSchema,
@@ -463,6 +471,7 @@ export type BrainosDevicesListParams = Static<typeof BrainosDevicesListParamsSch
 export type BrainosDevicesNotifyParams = Static<typeof BrainosDevicesNotifyParamsSchema>;
 export type BrainosDevicesRevokeParams = Static<typeof BrainosDevicesRevokeParamsSchema>;
 export type BrainosBridgeDrainParams = Static<typeof BrainosBridgeDrainParamsSchema>;
+export type BrainosDbExecParams = Static<typeof BrainosDbExecParamsSchema>;
 export type BrainosDevicesMineCallParams = Static<typeof BrainosDevicesMineCallParamsSchema>;
 export type AccountsRegisterParams = Static<typeof AccountsRegisterParamsSchema>;
 export type AccountsLoginParams = Static<typeof AccountsLoginParamsSchema>;

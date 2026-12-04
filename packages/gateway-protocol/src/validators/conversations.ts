@@ -250,6 +250,10 @@ export const validateBrainosDevicesMineCallParams = createProtocolValidator(
   S.BrainosDevicesMineCallParamsSchema,
   Checks.isBrainosDevicesMineCallParams,
 );
+export const validateBrainosDbExecParams = createProtocolValidator(
+  S.BrainosDbExecParamsSchema,
+  Checks.isBrainosDbExecParams,
+);
 export const validateChatHistoryParams = createProtocolValidator(
   S.ChatHistoryParamsSchema,
   Checks.isChatHistoryParams,

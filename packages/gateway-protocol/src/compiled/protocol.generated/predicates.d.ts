@@ -802,6 +802,11 @@ export function isBrainosDevicesMineCallParams(
 ): value is import("typebox").Static<
   typeof import("../../schema-modules.js").BrainosDevicesMineCallParamsSchema
 >;
+export function isBrainosDbExecParams(
+  value: unknown,
+): value is import("typebox").Static<
+  typeof import("../../schema-modules.js").BrainosDbExecParamsSchema
+>;
 export function isChatHistoryParams(
   value: unknown,
 ): value is import("typebox").Static<
