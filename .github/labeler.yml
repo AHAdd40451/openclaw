@@ -928,6 +928,10 @@
           - "extensions/apple-fm/**"
           - "docs/plugins/apple-fm.md"
           - "docs/plugins/reference/apple-fm.md"
+"extensions: brainos-api":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "extensions/brainos-api/**"
 "extensions: brave":
   - changed-files:
       - any-glob-to-any-file:

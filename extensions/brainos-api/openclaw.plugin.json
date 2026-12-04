@@ -1,0 +1,55 @@
+{
+  "id": "brainos-api",
+  "categories": ["infrastructure"],
+  "name": "brainOS API",
+  "description": "brainOS: run the brainOS API under the gateway and serve it on the gateway port",
+  "activation": {
+    "onStartup": true
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "backendDir": {
+        "type": "string",
+        "description": "Folder of the brainOS backend (the one with package.json and src/index.js)."
+      },
+      "entry": {
+        "type": "string",
+        "description": "Backend entry file, relative to backendDir. Default src/index.js."
+      },
+      "port": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 65535,
+        "description": "Port the backend listens on (loopback). Default 4000."
+      },
+      "nodePath": {
+        "type": "string",
+        "description": "Node.js binary that runs the backend. Default node (from PATH)."
+      },
+      "envFile": {
+        "type": "string",
+        "description": "Extra env file for the backend. The backend also reads backendDir/.env itself."
+      },
+      "env": {
+        "type": "object",
+        "additionalProperties": { "type": "string" },
+        "description": "Extra environment for the backend, e.g. NODE_ENV."
+      },
+      "httpPath": {
+        "type": "string",
+        "description": "Gateway path that serves the brainOS API. Default /brainos-api."
+      },
+      "serveHttp": {
+        "type": "boolean",
+        "description": "Serve the API (HTTP, server-sent events and WebSockets) on the gateway port. Default true."
+      },
+      "maxMemoryMb": {
+        "type": "integer",
+        "minimum": 64,
+        "description": "Restart the backend when it uses more memory than this (MB)."
+      }
+    }
+  }
+}
