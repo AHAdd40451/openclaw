@@ -76,6 +76,12 @@ export {
   UsersSetRoleResultSchema,
   UsersUnlinkAuthProfileParamsSchema,
   UsersDeleteModelAccountParamsSchema,
+  AccountsRegisterParamsSchema,
+  AccountsRegisterResultSchema,
+  AccountsLoginParamsSchema,
+  AccountsLoginResultSchema,
+  AccountsSetPasswordParamsSchema,
+  AccountsSetPasswordResultSchema,
   UsersDeleteModelAccountResultSchema,
   UsersUnlinkAuthProfileResultSchema,
 } from "./schema/users.js";

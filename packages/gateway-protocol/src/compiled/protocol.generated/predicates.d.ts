@@ -757,6 +757,21 @@ export function isUsersDeleteModelAccountParams(
 ): value is import("typebox").Static<
   typeof import("../../schema-modules.js").UsersDeleteModelAccountParamsSchema
 >;
+export function isAccountsRegisterParams(
+  value: unknown,
+): value is import("typebox").Static<
+  typeof import("../../schema-modules.js").AccountsRegisterParamsSchema
+>;
+export function isAccountsLoginParams(
+  value: unknown,
+): value is import("typebox").Static<
+  typeof import("../../schema-modules.js").AccountsLoginParamsSchema
+>;
+export function isAccountsSetPasswordParams(
+  value: unknown,
+): value is import("typebox").Static<
+  typeof import("../../schema-modules.js").AccountsSetPasswordParamsSchema
+>;
 export function isChatHistoryParams(
   value: unknown,
 ): value is import("typebox").Static<

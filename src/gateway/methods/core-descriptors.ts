@@ -742,5 +742,9 @@ export const CORE_GATEWAY_METHOD_SPECS = [
   ["sessions.catalog.resolve", "session-catalog", "operator.read", "2026.10"],
   // brainOS fork: a person deletes one of their own saved model accounts.
   ["users.deleteModelAccount", "users", "operator.write", "2026.11", PROFILE_DEPENDENT],
+  // brainOS fork (Phase 6.1): sign-in accounts, for the trusted front end only.
+  ["accounts.register", "users", "operator.admin", "2026.11"],
+  ["accounts.login", "users", "operator.admin", "2026.11"],
+  ["accounts.setPassword", "users", "operator.admin", "2026.11"],
   ...CORE_GATEWAY_METHOD_SPECS_APPENDED,
 ] as const satisfies readonly CoreGatewayMethodSpecRow[];

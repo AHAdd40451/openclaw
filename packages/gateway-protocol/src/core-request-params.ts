@@ -112,6 +112,9 @@ export type GatewayCoreRequestParams = {
   "users.listChannelIdentities": UsersSchema.UsersListChannelIdentitiesParams;
   "users.unlinkAuthProfile": UsersSchema.UsersUnlinkAuthProfileParams;
   "users.deleteModelAccount": UsersSchema.UsersDeleteModelAccountParams;
+  "accounts.register": UsersSchema.AccountsRegisterParams;
+  "accounts.login": UsersSchema.AccountsLoginParams;
+  "accounts.setPassword": UsersSchema.AccountsSetPasswordParams;
   "users.channelIdentity": Static<typeof UsersSchema.UsersChannelIdentityParamsSchema>;
   "users.github.status": Static<typeof UsersSchema.UsersGitHubStatusParamsSchema>;
   "users.github.authorize.start": Static<typeof UsersSchema.UsersGitHubAuthorizeStartParamsSchema>;

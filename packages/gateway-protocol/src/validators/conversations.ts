@@ -214,6 +214,18 @@ export const validateUsersDeleteModelAccountParams = createProtocolValidator(
   S.UsersDeleteModelAccountParamsSchema,
   Checks.isUsersDeleteModelAccountParams,
 );
+export const validateAccountsRegisterParams = createProtocolValidator(
+  S.AccountsRegisterParamsSchema,
+  Checks.isAccountsRegisterParams,
+);
+export const validateAccountsLoginParams = createProtocolValidator(
+  S.AccountsLoginParamsSchema,
+  Checks.isAccountsLoginParams,
+);
+export const validateAccountsSetPasswordParams = createProtocolValidator(
+  S.AccountsSetPasswordParamsSchema,
+  Checks.isAccountsSetPasswordParams,
+);
 export const validateChatHistoryParams = createProtocolValidator(
   S.ChatHistoryParamsSchema,
   Checks.isChatHistoryParams,

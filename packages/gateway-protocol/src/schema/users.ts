@@ -237,6 +237,34 @@ export const UsersSelectModelAccountResultSchema = closedObject({
   links: Type.Array(UserProfileAuthLinkSchema),
 });
 
+/** brainOS fork (Phase 6.1): sign-in accounts on Gateway profiles; admin (trusted front end) only. */
+const AccountEmailSchema = Type.String({ minLength: 3, maxLength: 320 });
+const AccountPasswordSchema = Type.String({ minLength: 1, maxLength: 1000 });
+export const AccountsRegisterParamsSchema = closedObject({
+  email: AccountEmailSchema,
+  password: AccountPasswordSchema,
+});
+export const AccountsRegisterResultSchema = closedObject({ profileId: UserProfileIdSchema });
+export const AccountsLoginParamsSchema = closedObject({
+  email: AccountEmailSchema,
+  password: AccountPasswordSchema,
+});
+export const AccountsLoginResultSchema = closedObject({
+  status: Type.Union([
+    Type.Literal("ok"),
+    Type.Literal("no-account"),
+    Type.Literal("no-password"),
+    Type.Literal("wrong-password"),
+    Type.Literal("locked"),
+  ]),
+  profileId: Type.Optional(UserProfileIdSchema),
+});
+export const AccountsSetPasswordParamsSchema = closedObject({
+  profileId: UserProfileIdSchema,
+  password: AccountPasswordSchema,
+});
+export const AccountsSetPasswordResultSchema = closedObject({ profileId: UserProfileIdSchema });
+
 /** brainOS fork: delete one of the caller's own saved model accounts. */
 export const UsersDeleteModelAccountParamsSchema = closedObject({
   profileId: Type.Optional(UserProfileIdSchema),
@@ -398,6 +426,10 @@ export type UsersListModelAccountsParams = Static<typeof UsersListModelAccountsP
 export type UsersListModelAccountsResult = Static<typeof UsersListModelAccountsResultSchema>;
 export type UsersSelectModelAccountParams = Static<typeof UsersSelectModelAccountParamsSchema>;
 export type UsersSelectModelAccountResult = Static<typeof UsersSelectModelAccountResultSchema>;
+export type AccountsRegisterParams = Static<typeof AccountsRegisterParamsSchema>;
+export type AccountsLoginParams = Static<typeof AccountsLoginParamsSchema>;
+export type AccountsLoginResult = Static<typeof AccountsLoginResultSchema>;
+export type AccountsSetPasswordParams = Static<typeof AccountsSetPasswordParamsSchema>;
 export type UsersDeleteModelAccountParams = Static<typeof UsersDeleteModelAccountParamsSchema>;
 export type UsersDeleteModelAccountResult = Static<typeof UsersDeleteModelAccountResultSchema>;
 
