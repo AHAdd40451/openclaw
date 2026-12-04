@@ -61,6 +61,7 @@ export {
   isBrainosDevicesNotifyParams,
   isBrainosDevicesRevokeParams,
   isBrainosBridgeDrainParams,
+  isBrainosDevicesMineCallParams,
   isChatHistoryParams,
   isChatStartupParams,
   isChatMetadataParams,

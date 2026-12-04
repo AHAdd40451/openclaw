@@ -120,6 +120,7 @@ export type GatewayCoreRequestParams = {
   "brainos.devices.notify": UsersSchema.BrainosDevicesNotifyParams;
   "brainos.devices.revoke": UsersSchema.BrainosDevicesRevokeParams;
   "brainos.bridge.drain": UsersSchema.BrainosBridgeDrainParams;
+  "brainos.devices.mine.call": UsersSchema.BrainosDevicesMineCallParams;
   "users.channelIdentity": Static<typeof UsersSchema.UsersChannelIdentityParamsSchema>;
   "users.github.status": Static<typeof UsersSchema.UsersGitHubStatusParamsSchema>;
   "users.github.authorize.start": Static<typeof UsersSchema.UsersGitHubAuthorizeStartParamsSchema>;

@@ -16,6 +16,8 @@ const TOOL_REACTION_EMOJIS = new Map([
   ["edit", "📝"],
   ["personal_instructions", "📝"],
   ["personal_memory", "📝"],
+  ["brainos_browser", "🌐"],
+  ["brainos_code", "💻"],
   ["presence", "🧩"],
   ["attach", "📎"],
   ["api", "🌐"],

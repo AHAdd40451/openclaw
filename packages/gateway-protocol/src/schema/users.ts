@@ -289,6 +289,13 @@ export const BrainosDevicesRevokeParamsSchema = closedObject({
   deviceId: Type.String({ minLength: 1, maxLength: 120 }),
 });
 export const BrainosBridgeDrainParamsSchema = closedObject({});
+/** The requesting person's own devices (their agent tools); never someone else's. */
+export const BrainosDevicesMineCallParamsSchema = closedObject({
+  client: BridgeClientSchema,
+  action: Type.String({ minLength: 1, maxLength: 120 }),
+  params: Type.Optional(Type.Unknown()),
+  timeoutMs: Type.Optional(Type.Integer({ minimum: 1000, maximum: 30 * 60 * 1000 })),
+});
 
 /** brainOS fork: delete one of the caller's own saved model accounts. */
 export const UsersDeleteModelAccountParamsSchema = closedObject({
@@ -456,6 +463,7 @@ export type BrainosDevicesListParams = Static<typeof BrainosDevicesListParamsSch
 export type BrainosDevicesNotifyParams = Static<typeof BrainosDevicesNotifyParamsSchema>;
 export type BrainosDevicesRevokeParams = Static<typeof BrainosDevicesRevokeParamsSchema>;
 export type BrainosBridgeDrainParams = Static<typeof BrainosBridgeDrainParamsSchema>;
+export type BrainosDevicesMineCallParams = Static<typeof BrainosDevicesMineCallParamsSchema>;
 export type AccountsRegisterParams = Static<typeof AccountsRegisterParamsSchema>;
 export type AccountsLoginParams = Static<typeof AccountsLoginParamsSchema>;
 export type AccountsLoginResult = Static<typeof AccountsLoginResultSchema>;

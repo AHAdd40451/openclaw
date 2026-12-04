@@ -76,6 +76,8 @@ export const TOOL_DISPLAY_BASE = {
     edit: displayTool("penLine", "Edit", ["path"]),
     personal_instructions: displayTool("penLine", "Personal Instructions", ["action", "agentId"]),
     personal_memory: displayTool("penLine", "Personal Memory", ["action", "agentId"]),
+    brainos_browser: displayTool("globe", "Browser", ["action", "url", "ref"]),
+    brainos_code: displayTool("code", "Code", ["action", "path", "command"]),
     presence: displayTool("radio", "Presence"),
     attach: displayTool("paperclip", "Attach", ["path", "url", "fileName"]),
     api: displayTool("globe", "API", ["url", "endpoint", "path", "method", "name"]),

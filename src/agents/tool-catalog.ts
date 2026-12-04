@@ -69,6 +69,8 @@ const CORE_TOOL_DESCRIPTIONS = {
   memory_get: "Read memory files",
   personal_instructions: "Edit the requesting user’s personal instructions",
   personal_memory: "Read or update the requesting user’s own memory",
+  brainos_browser: "Work in the user's own Chrome through brainOS",
+  brainos_code: "Work in the user's project through the brainOS editor or desktop app",
   presence: "Online people, connected devices, recent activity, and connection location",
   sessions: "Session settings: label, pin, archive, groups",
   sessions_create: "Create an independent session, optionally starting work",
@@ -155,7 +157,9 @@ export function listCoreToolSections(params?: {
         (tool) =>
           (tool.id !== "agents_wait" || swarmEnabled) &&
           ((tool.id !== "personal_instructions" && tool.id !== "personal_memory") ||
-            params?.personalInstructionsEnabled === true),
+            params?.personalInstructionsEnabled === true) &&
+          ((tool.id !== "brainos_browser" && tool.id !== "brainos_code") ||
+            process.env.BRAINOS_DEVICE_TOOLS === "1"),
       )
       .map((tool) => ({
         id: tool.id,

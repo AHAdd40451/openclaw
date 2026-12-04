@@ -797,6 +797,11 @@ export function isBrainosBridgeDrainParams(
 ): value is import("typebox").Static<
   typeof import("../../schema-modules.js").BrainosBridgeDrainParamsSchema
 >;
+export function isBrainosDevicesMineCallParams(
+  value: unknown,
+): value is import("typebox").Static<
+  typeof import("../../schema-modules.js").BrainosDevicesMineCallParamsSchema
+>;
 export function isChatHistoryParams(
   value: unknown,
 ): value is import("typebox").Static<

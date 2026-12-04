@@ -752,5 +752,6 @@ export const CORE_GATEWAY_METHOD_SPECS = [
   ["brainos.devices.notify", "users", "operator.admin", "2026.11"],
   ["brainos.devices.revoke", "users", "operator.admin", "2026.11"],
   ["brainos.bridge.drain", "users", "operator.admin", "2026.11"],
+  ["brainos.devices.mine.call", "users", "operator.write", "2026.11", PROFILE_DEPENDENT],
   ...CORE_GATEWAY_METHOD_SPECS_APPENDED,
 ] as const satisfies readonly CoreGatewayMethodSpecRow[];

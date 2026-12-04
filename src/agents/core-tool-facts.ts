@@ -159,6 +159,9 @@ export const CORE_TOOL_DEFINITIONS = [
     ["update_goal"],
     ["progress_card"],
     ["ask_user", { profiles: ["coding", "messaging"] }],
+    // brainOS fork (Phase 6.3): the person's own Chrome / editor / desktop (BRAINOS_DEVICE_TOOLS=1).
+    ["brainos_browser", { profiles: ["coding", "messaging"], factoryFamily: "openclaw" }],
+    ["brainos_code", { profiles: ["coding", "messaging"], factoryFamily: "openclaw" }],
     // Owned by the skill-workshop plugin; listed for profile and group membership.
     [
       "skill_workshop",

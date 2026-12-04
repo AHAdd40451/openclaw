@@ -1,4 +1,5 @@
 import type { OpenClawToolsOptions } from "./openclaw-tools.types.js";
+import { createBrainosBrowserTool, createBrainosCodeTool } from "./tools/brainos-device-tools.js";
 import type { AnyAgentTool } from "./tools/common.js";
 import { createGatewayTool } from "./tools/gateway-tool.js";
 import { createOpenClawDelegateToolsForRun } from "./tools/openclaw-delegate-tool.js";
@@ -35,6 +36,13 @@ export function createHostedGatewayTools(
     ...(preparedDelegateTools ?? createOpenClawDelegateToolsForRun({ ...options, sessionAgentId })),
     ...(personalInstructionsEnabled
       ? [createPersonalInstructionsTool(sessionAgentId), createPersonalMemoryTool(sessionAgentId)]
+      : []),
+    // brainOS fork (Phase 6.3): the person's own apps, reached through the Gateway's device bridge.
+    ...(process.env.BRAINOS_DEVICE_TOOLS === "1"
+      ? [
+          createBrainosBrowserTool(options?.toolBindings?.brainos_browser),
+          createBrainosCodeTool(options?.toolBindings?.brainos_code),
+        ]
       : []),
   ];
 }

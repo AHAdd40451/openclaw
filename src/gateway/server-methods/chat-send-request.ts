@@ -291,7 +291,16 @@ export function normalizeChatSendRequest(params: {
   }
   const systemProvenanceReceipt = systemReceiptResult.receipt;
   const stopCommand = !commandInterpretationSuppressed && isAbortRequestText(inboundMessage);
-  if (p.toolBindings) {
+  // brainOS fork (Phase 6.3): a signed-in person's own front end passes the run details of the
+  // brainOS device tools (which agent, which app, the person's own approvals). Only those tools.
+  const brainosBindingsOnly =
+    p.toolBindings !== undefined &&
+    process.env.BRAINOS_DEVICE_TOOLS === "1" &&
+    Boolean(client?.authenticatedUserProfile?.profileId) &&
+    Object.keys(p.toolBindings).every(
+      (name) => name === "brainos_browser" || name === "brainos_code",
+    );
+  if (p.toolBindings && !brainosBindingsOnly) {
     if (
       !client ||
       !isBrowserCopilotClient(clientInfo) ||

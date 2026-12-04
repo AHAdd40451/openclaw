@@ -246,6 +246,10 @@ export const validateBrainosBridgeDrainParams = createProtocolValidator(
   S.BrainosBridgeDrainParamsSchema,
   Checks.isBrainosBridgeDrainParams,
 );
+export const validateBrainosDevicesMineCallParams = createProtocolValidator(
+  S.BrainosDevicesMineCallParamsSchema,
+  Checks.isBrainosDevicesMineCallParams,
+);
 export const validateChatHistoryParams = createProtocolValidator(
   S.ChatHistoryParamsSchema,
   Checks.isChatHistoryParams,

@@ -82,6 +82,7 @@ export {
   BrainosDevicesNotifyParamsSchema,
   BrainosDevicesRevokeParamsSchema,
   BrainosBridgeDrainParamsSchema,
+  BrainosDevicesMineCallParamsSchema,
   AccountsRegisterResultSchema,
   AccountsLoginParamsSchema,
   AccountsLoginResultSchema,
