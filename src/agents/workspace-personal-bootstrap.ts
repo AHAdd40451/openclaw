@@ -42,7 +42,16 @@ export function isPersonalMemoryAgent(agentId?: string): boolean {
       .map((entry) => entry.trim())
       .filter(Boolean),
   );
-  return agents.has("*") || agents.has(agentId);
+  if (agents.has("*") || agents.has(agentId)) {
+    return true;
+  }
+  // "lib-*": every agent whose id starts with "lib-" (the brainOS library agents).
+  for (const entry of agents) {
+    if (entry.length > 1 && entry.endsWith("*") && agentId.startsWith(entry.slice(0, -1))) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /** The requesting person's own MEMORY.md on a personal-memory agent. */

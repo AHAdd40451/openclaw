@@ -66,7 +66,14 @@ import {
 import { resolveSqliteBrokerWorkerCount } from "./worker-pool-sizing.js";
 import { trackWorkerRequest, type WorkerRequestObservation } from "./worker-request-diagnostics.js";
 
-const MAX_STORES = 64;
+// brainOS: one store per agent, so a gateway with hundreds of agents needs more than 64 open at once.
+// OPENCLAW_SQLITE_MAX_STORES raises the cap (idle stores are still reclaimed above it).
+const MAX_STORES = resolveSqliteMaxStores(process.env.OPENCLAW_SQLITE_MAX_STORES);
+
+export function resolveSqliteMaxStores(raw: string | undefined): number {
+  const n = Number.parseInt(raw ?? "", 10);
+  return Number.isFinite(n) && n >= 16 && n <= 16384 ? n : 64;
+}
 const MAX_QUEUED_COMMAND_BYTES = 64 * 1024 * 1024;
 export const SQLITE_WORKER_MAX_REQUESTS_PER_WORKER = 128;
 const SQLITE_WORKER_MAX_QUEUED_BYTES = 256 * 1024 * 1024;

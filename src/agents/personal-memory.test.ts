@@ -24,6 +24,13 @@ it("accepts * for every agent", () => {
   expect(isPersonalMemoryAgent("main")).toBe(true);
 });
 
+it("accepts a prefix ending in *", () => {
+  process.env[ENV] = "brainos-ea,lib-*";
+  expect(isPersonalMemoryAgent("lib-fitness-coach")).toBe(true);
+  expect(isPersonalMemoryAgent("library")).toBe(false);
+  expect(isPersonalMemoryAgent("main")).toBe(false);
+});
+
 it("personal_memory asks the Gateway for the requesting person's MEMORY.md", async () => {
   const request = vi.fn(async () => ({
     agentId: "brainos-ea",
