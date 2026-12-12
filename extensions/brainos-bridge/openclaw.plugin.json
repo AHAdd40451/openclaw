@@ -22,7 +22,7 @@
       "ownerNumbers": {
         "type": "array",
         "items": { "type": "string" },
-        "description": "The server owner's own number(s). Only their own chat on the default account may fall back to OpenClaw's answer when brainOS is down."
+        "description": "The server owner's own number(s), if not in <state dir>/brainos/bridge.json. Only their own chat on the default account may fall back to OpenClaw's answer when brainOS is down."
       }
     }
   }

@@ -106,8 +106,9 @@ export function createBridge(config: BridgeConfig, deps: BridgeDeps = {}) {
     }
   }
 
-  // The owner's number(s), read again from openclaw.json now and then (brainOS writes them when the
-  // owner links WhatsApp), so a change applies without a gateway restart.
+  // The owner's number(s): brainOS writes them to <state dir>/brainos/bridge.json when the owner links
+  // WhatsApp, and they are read again now and then. Not in openclaw.json: a plugin config change
+  // reloads every plugin (and drops MCP runtimes) while people are working.
   let owners = { at: -Infinity, set: new Set<string>() };
   function ownerSet(): Set<string> {
     if (now() - owners.at < OWNER_CACHE_MS) {
@@ -115,14 +116,10 @@ export function createBridge(config: BridgeConfig, deps: BridgeDeps = {}) {
     }
     let list = config.ownerNumbers;
     try {
-      const file = env.OPENCLAW_CONFIG_PATH?.trim() || path.join(stateDir(env), "openclaw.json");
-      const parsed: unknown = JSON.parse(readFile(file));
-      const entries =
-        isRecord(parsed) && isRecord(parsed.plugins) && isRecord(parsed.plugins.entries)
-          ? parsed.plugins.entries
-          : {};
-      const mine = isRecord(entries["brainos-bridge"]) ? entries["brainos-bridge"] : {};
-      const fromFile = isRecord(mine.config) ? strings(mine.config.ownerNumbers) : [];
+      const parsed: unknown = JSON.parse(
+        readFile(path.join(stateDir(env), "brainos", "bridge.json")),
+      );
+      const fromFile = isRecord(parsed) ? strings(parsed.ownerNumbers) : [];
       if (fromFile.length) {
         list = fromFile;
       }

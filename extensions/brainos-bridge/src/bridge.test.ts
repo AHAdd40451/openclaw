@@ -97,15 +97,13 @@ describe("brainos-bridge", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("takes the owner's number from openclaw.json when brainOS has written it there", async () => {
+  it("takes the owner's number from the file brainOS writes", async () => {
     const fetch = ok({}, 503);
+    const files: string[] = [];
     const readFile = (file: string) => {
-      if (file.endsWith("openclaw.json")) {
-        return JSON.stringify({
-          plugins: {
-            entries: { "brainos-bridge": { config: { ownerNumbers: ["+447700900999"] } } },
-          },
-        });
+      files.push(file);
+      if (file.endsWith("brainos/bridge.json")) {
+        return JSON.stringify({ ownerNumbers: ["+447700900999"] });
       }
       throw new Error("ENOENT");
     };
@@ -116,5 +114,6 @@ describe("brainos-bridge", () => {
     expect(await bridge.beforeDispatch({ channel: "whatsapp", senderId: OWNER }, {})).toEqual({
       handled: true,
     });
+    expect(files).toContain("/nowhere/brainos/bridge.json");
   });
 });
