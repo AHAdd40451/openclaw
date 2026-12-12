@@ -84,6 +84,7 @@ export {
   BrainosBridgeDrainParamsSchema,
   BrainosDevicesMineCallParamsSchema,
   BrainosDbExecParamsSchema,
+  BrainosSessionsRequireSandboxParamsSchema,
   AccountsRegisterResultSchema,
   AccountsLoginParamsSchema,
   AccountsLoginResultSchema,

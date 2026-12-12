@@ -807,6 +807,11 @@ export function isBrainosDbExecParams(
 ): value is import("typebox").Static<
   typeof import("../../schema-modules.js").BrainosDbExecParamsSchema
 >;
+export function isBrainosSessionsRequireSandboxParams(
+  value: unknown,
+): value is import("typebox").Static<
+  typeof import("../../schema-modules.js").BrainosSessionsRequireSandboxParamsSchema
+>;
 export function isChatHistoryParams(
   value: unknown,
 ): value is import("typebox").Static<

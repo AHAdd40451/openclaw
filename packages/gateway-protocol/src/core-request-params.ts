@@ -122,6 +122,7 @@ export type GatewayCoreRequestParams = {
   "brainos.bridge.drain": UsersSchema.BrainosBridgeDrainParams;
   "brainos.devices.mine.call": UsersSchema.BrainosDevicesMineCallParams;
   "brainos.db.exec": UsersSchema.BrainosDbExecParams;
+  "brainos.sessions.requireSandbox": UsersSchema.BrainosSessionsRequireSandboxParams;
   "users.channelIdentity": Static<typeof UsersSchema.UsersChannelIdentityParamsSchema>;
   "users.github.status": Static<typeof UsersSchema.UsersGitHubStatusParamsSchema>;
   "users.github.authorize.start": Static<typeof UsersSchema.UsersGitHubAuthorizeStartParamsSchema>;

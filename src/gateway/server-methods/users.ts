@@ -79,6 +79,7 @@ import { holdGatewayPolicyResponse } from "../server/ws-policy-close.js";
 import { SessionMutationAuthorizationChangedError } from "../session-mutation-authorization-error.js";
 import { accountsHandlers } from "./accounts.js";
 import { brainosDbHandlers } from "./brainos-db.js";
+import { brainosSessionsHandlers } from "./brainos-sessions.js";
 import { brainosDevicesHandlers } from "./brainos-devices.js";
 import {
   authenticatedProfileUnavailableError,
@@ -371,6 +372,7 @@ export const usersHandlers: GatewayRequestHandlers = {
   ...accountsHandlers,
   ...brainosDevicesHandlers,
   ...brainosDbHandlers,
+  ...brainosSessionsHandlers,
   ...usersChannelIdentityHandlers,
   ...usersBackgroundHandlers,
   "users.list": defineValidatedGatewayHandler(

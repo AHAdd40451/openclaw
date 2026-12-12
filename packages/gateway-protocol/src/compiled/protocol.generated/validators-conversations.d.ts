@@ -63,6 +63,7 @@ export {
   isBrainosBridgeDrainParams,
   isBrainosDevicesMineCallParams,
   isBrainosDbExecParams,
+  isBrainosSessionsRequireSandboxParams,
   isChatHistoryParams,
   isChatStartupParams,
   isChatMetadataParams,

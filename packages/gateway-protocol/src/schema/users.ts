@@ -289,6 +289,14 @@ export const BrainosDevicesRevokeParamsSchema = closedObject({
   deviceId: Type.String({ minLength: 1, maxLength: 120 }),
 });
 export const BrainosBridgeDrainParamsSchema = closedObject({});
+/**
+ * brainOS fork: bring people's existing sessions under their role's sandbox. Stamps
+ * `sandbox: "required"` on sessions created by these profiles (never the Gateway owner).
+ */
+export const BrainosSessionsRequireSandboxParamsSchema = closedObject({
+  profileIds: Type.Array(UserProfileIdSchema, { minItems: 1, maxItems: 1000 }),
+  agentIds: Type.Optional(Type.Array(NonEmptyString, { minItems: 1, maxItems: 4000 })),
+});
 /** brainOS fork (Phase 6.6): one brainOS database operation (docdb), for the trusted front end. */
 export const BrainosDbExecParamsSchema = closedObject({
   db: Type.String({ minLength: 1, maxLength: 120 }),
@@ -472,6 +480,9 @@ export type BrainosDevicesNotifyParams = Static<typeof BrainosDevicesNotifyParam
 export type BrainosDevicesRevokeParams = Static<typeof BrainosDevicesRevokeParamsSchema>;
 export type BrainosBridgeDrainParams = Static<typeof BrainosBridgeDrainParamsSchema>;
 export type BrainosDbExecParams = Static<typeof BrainosDbExecParamsSchema>;
+export type BrainosSessionsRequireSandboxParams = Static<
+  typeof BrainosSessionsRequireSandboxParamsSchema
+>;
 export type BrainosDevicesMineCallParams = Static<typeof BrainosDevicesMineCallParamsSchema>;
 export type AccountsRegisterParams = Static<typeof AccountsRegisterParamsSchema>;
 export type AccountsLoginParams = Static<typeof AccountsLoginParamsSchema>;

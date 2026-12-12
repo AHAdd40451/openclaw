@@ -254,6 +254,10 @@ export const validateBrainosDbExecParams = createProtocolValidator(
   S.BrainosDbExecParamsSchema,
   Checks.isBrainosDbExecParams,
 );
+export const validateBrainosSessionsRequireSandboxParams = createProtocolValidator(
+  S.BrainosSessionsRequireSandboxParamsSchema,
+  Checks.isBrainosSessionsRequireSandboxParams,
+);
 export const validateChatHistoryParams = createProtocolValidator(
   S.ChatHistoryParamsSchema,
   Checks.isChatHistoryParams,
