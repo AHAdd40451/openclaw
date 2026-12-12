@@ -197,6 +197,7 @@ export const webHandlers: GatewayRequestHandlers = {
         timeoutMs: params.timeoutMs,
         verbose: Boolean(params.verbose),
         accountId: requestedAccountId,
+        ...(params.phoneNumber ? { phoneNumber: params.phoneNumber } : {}),
         assertCredentialPersistenceCurrent,
       });
       assertCredentialPersistenceCurrent();

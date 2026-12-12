@@ -235,6 +235,38 @@ describe("webHandlers web.login.start", () => {
     );
   });
 
+  it("passes a phone number through for linking with a pairing code", async () => {
+    const result = {
+      qrDataUrl: "data:image/png;base64,QQ==",
+      pairingCode: "ABCD1234",
+      message: "Type this code in WhatsApp.",
+    };
+    const loginWithQrStart = vi.fn().mockResolvedValue(result);
+    mocks.listChannelPlugins.mockReturnValue([provider({ loginWithQrStart })]);
+    const respond = await invokeWeb("web.login.start", {
+      accountId: "default",
+      phoneNumber: "+92 300 1234567",
+    });
+
+    expect(loginWithQrStart).toHaveBeenCalledWith({
+      ...startArgs("default"),
+      phoneNumber: "+92 300 1234567",
+    });
+    expect(respond).toHaveBeenCalledWith(true, result, undefined);
+  });
+
+  it("refuses a phone number that isn't one before the provider runs", async () => {
+    const loginWithQrStart = vi.fn();
+    mocks.listChannelPlugins.mockReturnValue([provider({ loginWithQrStart })]);
+    const respond = await invokeWeb("web.login.start", {
+      accountId: "default",
+      phoneNumber: "call me",
+    });
+
+    expectInvalidRequest(respond);
+    expect(loginWithQrStart).not.toHaveBeenCalled();
+  });
+
   it("routes the explicit WeChat alias to its QR-login provider", async () => {
     const whatsappLogin = vi.fn();
     const weixinLogin = vi.fn().mockResolvedValue({

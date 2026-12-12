@@ -654,6 +654,11 @@ export const WebLoginStartParamsSchema = closedObject({
   timeoutMs: Type.Optional(Type.Integer({ minimum: 0 })),
   verbose: Type.Optional(Type.Boolean()),
   accountId: Type.Optional(Type.String()),
+  /**
+   * Link by phone number instead of scanning: the provider returns a `pairingCode` to type in
+   * the app (WhatsApp → Linked devices → Link with phone number). Digits with country code.
+   */
+  phoneNumber: Type.Optional(Type.String({ pattern: "^\\+?[0-9][0-9 ()-]{6,24}$" })),
 });
 
 const QrDataUrlSchema = Type.String({

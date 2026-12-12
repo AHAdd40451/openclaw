@@ -239,8 +239,12 @@ export type ChannelGatewayAdapter<ResolvedAccount = unknown> = {
     force?: boolean;
     timeoutMs?: number;
     verbose?: boolean;
+    /** Link by phone number: the provider answers with `pairingCode` (as well as a QR code). */
+    phoneNumber?: string;
   }) => Promise<{
     qrDataUrl?: string;
+    /** The code to type in the app when `phoneNumber` was given. */
+    pairingCode?: string;
     message: string;
     connected?: boolean;
     sessionKey?: string;

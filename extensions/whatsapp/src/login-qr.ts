@@ -33,6 +33,8 @@ import { resolveWhatsAppSocketTiming, type WhatsAppSocketTimingOptions } from ".
 type WaSocket = Awaited<ReturnType<typeof createWaSocket>>;
 type StartWebLoginWithQrResult = {
   qrDataUrl?: string;
+  /** Code to type in WhatsApp when linking by phone number (opts.phoneNumber). */
+  pairingCode?: string;
   message: string;
   connected?: boolean;
   code?: typeof WHATSAPP_AUTH_UNSTABLE_CODE;
@@ -252,6 +254,8 @@ export async function startWebLoginWithQr(
     timeoutMs?: number;
     force?: boolean;
     accountId?: string;
+    /** Link by phone number instead of scanning: answer with a pairing code as well as the QR. */
+    phoneNumber?: string;
     runtime?: RuntimeEnv;
     beforeCredentialPersistence?: () => Promise<void>;
     assertCredentialPersistenceCurrent?: () => void;
@@ -313,8 +317,13 @@ export async function startWebLoginWithQr(
       existing = undefined;
     }
   }
+  const pairingPhone = normalizePairingPhone(opts.phoneNumber);
+  if (opts.phoneNumber && !pairingPhone) {
+    return { message: "WhatsApp login failed: give the full phone number with its country code." };
+  }
   if (
     !opts.force &&
+    !pairingPhone &&
     existing &&
     isLoginFresh(existing) &&
     !existing.connected &&
@@ -462,10 +471,35 @@ export async function startWebLoginWithQr(
     await resetActiveLogin(account.accountId, message);
     return { message };
   }
+  if (pairingPhone) {
+    // WhatsApp hands out a pairing code only once the socket is waiting for a link (it has
+    // shown a QR), which is the case here. The login waiter stays the same: it ends when
+    // the phone confirms the code.
+    let pairingCode: string;
+    try {
+      pairingCode = await nextLogin.sock.requestPairingCode(pairingPhone);
+    } catch (err) {
+      const message = `WhatsApp did not give a pairing code: ${formatError(err)}`;
+      await resetActiveLogin(account.accountId, message);
+      return { message };
+    }
+    return {
+      qrDataUrl,
+      pairingCode,
+      message:
+        "In WhatsApp open Linked devices → Link a device → Link with phone number instead, and type this code.",
+    };
+  }
   return {
     qrDataUrl,
     message: "Scan this QR in WhatsApp → Linked Devices.",
   };
+}
+
+/** Digits only (country code first), or undefined when it can't be a phone number. */
+export function normalizePairingPhone(value: string | undefined): string | undefined {
+  const digits = String(value ?? "").replace(/[^0-9]/g, "");
+  return digits.length >= 7 && digits.length <= 15 ? digits : undefined;
 }
 
 export async function waitForWebLogin(

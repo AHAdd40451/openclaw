@@ -203,6 +203,51 @@ describe("login-qr", () => {
     }
   });
 
+  it("answers with a pairing code when linking by phone number", async () => {
+    const requestPairingCode = vi.fn(async () => "ABCD1234");
+    createWaSocketMock.mockImplementationOnce(async (_printQr, _verbose, opts) => {
+      setImmediate(() => opts?.onQr?.("qr-data"));
+      return { ws: { close: vi.fn() }, requestPairingCode } as never;
+    });
+    waitForWaConnectionMock.mockImplementation(waitForever);
+    const start = await startWebLoginWithQr({
+      timeoutMs: 5000,
+      accountId,
+      phoneNumber: "+92 300 1234567",
+    });
+    expect(start.pairingCode).toBe("ABCD1234");
+    expect(start.qrDataUrl).toBe(encodedQr("qr-data"));
+    expect(start.message).toMatch(/Link with phone number/);
+    expect(requestPairingCode).toHaveBeenCalledExactlyOnceWith("923001234567");
+  });
+
+  it("refuses a phone number that can't be one without opening a socket", async () => {
+    const start = await startWebLoginWithQr({ timeoutMs: 5000, accountId, phoneNumber: "12" });
+    expect(start.pairingCode).toBeUndefined();
+    expect(start.qrDataUrl).toBeUndefined();
+    expect(start.message).toMatch(/country code/);
+    expect(createWaSocketMock).not.toHaveBeenCalled();
+  });
+
+  it("reports a pairing code WhatsApp refused", async () => {
+    const requestPairingCode = vi.fn(async () => {
+      throw new Error("rate-overlimit");
+    });
+    createWaSocketMock.mockImplementationOnce(async (_printQr, _verbose, opts) => {
+      setImmediate(() => opts?.onQr?.("qr-data"));
+      return { ws: { close: vi.fn() }, requestPairingCode } as never;
+    });
+    waitForWaConnectionMock.mockImplementation(waitForever);
+    const start = await startWebLoginWithQr({
+      timeoutMs: 5000,
+      accountId,
+      phoneNumber: "923001234567",
+    });
+    expect(start.pairingCode).toBeUndefined();
+    expect(start.qrDataUrl).toBeUndefined();
+    expect(start.message).toMatch(/did not give a pairing code/);
+  });
+
   it("reports the QR deadline without an unhandled rejection during socket startup", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const socketReleased = Promise.withResolvers<void>();
