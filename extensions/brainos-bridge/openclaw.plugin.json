@@ -1,0 +1,29 @@
+{
+  "id": "brainos-bridge",
+  "categories": ["infrastructure"],
+  "name": "brainOS bridge",
+  "description": "brainOS: hand chat-channel messages (WhatsApp) to the brainOS backend, which answers as the person whose account it is",
+  "activation": {
+    "onStartup": true
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "brainosUrl": {
+        "type": "string",
+        "description": "brainOS backend base URL (loopback). Default http://127.0.0.1:4000."
+      },
+      "channels": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Channels whose direct messages go to brainOS. Default [\"whatsapp\"]."
+      },
+      "ownerNumbers": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "The server owner's own number(s). Only their own chat on the default account may fall back to OpenClaw's answer when brainOS is down."
+      }
+    }
+  }
+}

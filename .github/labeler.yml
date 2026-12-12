@@ -932,6 +932,10 @@
   - changed-files:
       - any-glob-to-any-file:
           - "extensions/brainos-api/**"
+"extensions: brainos-bridge":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "extensions/brainos-bridge/**"
 "extensions: brave":
   - changed-files:
       - any-glob-to-any-file:

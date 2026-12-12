@@ -52,7 +52,7 @@ Each entry lists the package, distribution route, and description.
 
 ## Core npm package
 
-81 plugins
+82 plugins
 
 - **[a2a](/plugins/reference/a2a)** (`@openclaw/a2a`) - included in OpenClaw. A2A v1.0 Agent-to-Agent protocol channel plugin.
 
@@ -83,6 +83,8 @@ Each entry lists the package, distribution route, and description.
 - **[bonjour](/plugins/reference/bonjour)** (`@openclaw/bonjour`) - included in OpenClaw. Advertise the local OpenClaw gateway over Bonjour/mDNS.
 
 - **[brainos-api](/plugins/reference/brainos-api)** (`@openclaw/brainos-api`) - included in OpenClaw. brainOS: run the brainOS API under the gateway and serve it on the gateway port.
+
+- **[brainos-bridge](/plugins/reference/brainos-bridge)** (`@openclaw/brainos-bridge`) - included in OpenClaw. brainOS: hand chat-channel messages (WhatsApp) to the brainOS backend, which answers as the person whose account it is.
 
 - **[browser](/plugins/reference/browser)** (`@openclaw/browser-plugin`) - included in OpenClaw. Adds agent-callable tools.
 
