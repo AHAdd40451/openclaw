@@ -68,7 +68,11 @@ import { trackWorkerRequest, type WorkerRequestObservation } from "./worker-requ
 
 // brainOS: one store per agent, so a gateway with hundreds of agents needs more than 64 open at once.
 // OPENCLAW_SQLITE_MAX_STORES raises the cap (idle stores are still reclaimed above it).
-const MAX_STORES = resolveSqliteMaxStores(process.env.OPENCLAW_SQLITE_MAX_STORES);
+// Read when used, not at import: the gateway imports this module before it loads ~/.openclaw/.env,
+// so a module-level read always saw the default.
+export function maxStores(): number {
+  return resolveSqliteMaxStores(process.env.OPENCLAW_SQLITE_MAX_STORES);
+}
 
 export function resolveSqliteMaxStores(raw: string | undefined): number {
   const n = Number.parseInt(raw ?? "", 10);
@@ -117,7 +121,9 @@ export class SqliteWorkerBroker {
     maxQueuedBytes: SQLITE_WORKER_MAX_QUEUED_BYTES,
     maxQueuedInputBytes: MAX_QUEUED_COMMAND_BYTES,
     maxMessageBytes: SQLITE_WORKER_MAX_MESSAGE_BYTES,
-    maxPendingOpens: MAX_STORES,
+    get maxPendingOpens() {
+      return maxStores();
+    },
   });
   private draining?: Promise<void>;
 
@@ -146,7 +152,7 @@ export class SqliteWorkerBroker {
     let reserved: boolean;
     let snapshot: PreparedSqliteWorkerOpen;
     try {
-      reserved = reserveSqliteWorkerClient(this.clients, this.stores.values(), MAX_STORES, client);
+      reserved = reserveSqliteWorkerClient(this.clients, this.stores.values(), maxStores(), client);
       snapshot = captureSqliteWorkerOpen(options, stateContext, assertCurrent, custody);
       const generation = options.runtimeGeneration;
       generation?.retain(this, async () => {
@@ -171,7 +177,7 @@ export class SqliteWorkerBroker {
               snapshot,
               this.stores.values(),
               () =>
-                reserveSqliteWorkerClient(this.clients, this.stores.values(), MAX_STORES, client),
+                reserveSqliteWorkerClient(this.clients, this.stores.values(), maxStores(), client),
               () => this.draining !== undefined,
             );
           }
@@ -271,7 +277,7 @@ export class SqliteWorkerBroker {
     } else {
       const slot = await this.lifecycle.acquireSlot(
         options,
-        { maxWorkers: this.maxWorkers, maxStores: MAX_STORES },
+        { maxWorkers: this.maxWorkers, maxStores: maxStores() },
         (replySlot) => this.createReplyOwner(replySlot),
       );
       try {
