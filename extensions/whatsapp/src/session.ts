@@ -7,7 +7,7 @@ import type {
   WAVersion,
   proto,
 } from "baileys";
-import { formatCliCommand, VERSION } from "openclaw/plugin-sdk/cli-runtime";
+import { formatCliCommand } from "openclaw/plugin-sdk/cli-runtime";
 import { toErrorObject } from "openclaw/plugin-sdk/error-runtime";
 import { createNodeProxyAgent } from "openclaw/plugin-sdk/fetch-runtime";
 import { danger, success, getChildLogger, toPinoLikeLogger } from "openclaw/plugin-sdk/runtime-env";
@@ -36,6 +36,7 @@ import {
   makeWASocket,
   useMultiFileAuthState,
 } from "./session.runtime.js";
+import { resolveWhatsAppBrowser } from "./socket-browser.js";
 import {
   DEFAULT_WHATSAPP_SOCKET_TIMING,
   type WhatsAppSocketTimingOptions,
@@ -239,7 +240,8 @@ async function createWaSocketInternal(
     version,
     logger,
     printQRInTerminal: false,
-    browser: ["openclaw", "cli", VERSION],
+    // A real browser name: WhatsApp refuses pairing codes from unknown clients (socket-browser.ts).
+    browser: resolveWhatsAppBrowser(),
     syncFullHistory: false,
     fireInitQueries: receiveMode !== "directory",
     markOnlineOnConnect: false,
