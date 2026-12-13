@@ -49,6 +49,15 @@
         "type": "integer",
         "minimum": 64,
         "description": "Restart the backend when it uses more memory than this (MB)."
+      },
+      "keepAcrossRestarts": {
+        "type": "boolean",
+        "description": "Leave the backend running while the gateway restarts (the next gateway takes it back), so the apps keep working. Default true."
+      },
+      "orphanGraceMs": {
+        "type": "integer",
+        "minimum": 10000,
+        "description": "How long a backend left running waits for a gateway to take it back before it stops itself. Default 300000 (5 minutes)."
       }
     }
   }

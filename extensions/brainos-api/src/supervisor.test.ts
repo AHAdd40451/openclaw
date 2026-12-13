@@ -37,6 +37,10 @@ function backendDir(): string {
 }
 
 const quiet = { info: () => {}, warn: () => {}, error: () => {} };
+const sleep = (ms: number) =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, ms);
+  });
 
 async function status(port: number): Promise<{
   pid: number;
@@ -52,19 +56,22 @@ async function status(port: number): Promise<{
   }
 }
 
-function supervise(dir: string, port: number): Supervisor {
+function supervise(dir: string, port: number, extra: Record<string, unknown> = {}): Supervisor {
   const cfg = resolveBrainosApiConfig({
     backendDir: dir,
     port,
     nodePath: process.execPath,
     env: { EXTRA: "x" },
     envFile: path.join(dir, "extra.env"),
+    ...extra,
   })!;
   const sup = createSupervisor(cfg, {
     stateDir: dir,
     logger: quiet,
     portCheckMs: 200,
     minBackoffMs: 100,
+    pidCheckMs: 200,
+    logPollMs: 100,
   });
   cleanups.push(() => sup.stop());
   return sup;
@@ -168,6 +175,71 @@ describe("brainos-api supervisor", () => {
     });
     await expect.poll(async () => (await status(port))?.pid ?? 0, { timeout: 15000 }).not.toBe(0);
     expect(sup.status().state).toBe("running");
+  }, 60000);
+
+  it("keeps the backend running while the gateway restarts; the next gateway takes it back", async () => {
+    const dir = backendDir();
+    const port = await freePort();
+    const first = supervise(dir, port);
+    first.start();
+    await expect.poll(() => status(port), { timeout: 15000 }).toBeTruthy();
+    const pid = (await status(port))!.pid;
+
+    // The gateway stops: the backend keeps answering.
+    await first.release();
+    expect(first.status().state).toBe("stopped");
+    await sleep(2500);
+    expect((await status(port))?.pid).toBe(pid);
+    const record = JSON.parse(
+      fs.readFileSync(path.join(dir, "brainos-api", "backend.json"), "utf8"),
+    );
+    expect(record).toMatchObject({ pid, port });
+    expect(record.releasedAt).toBeTruthy();
+
+    // The next gateway takes the same backend back instead of starting another.
+    const next = supervise(dir, port);
+    next.start();
+    await expect.poll(() => next.status().state, { timeout: 15000 }).toBe("running");
+    expect(next.status()).toMatchObject({ adopted: true, pid });
+    expect((await status(port))?.pid).toBe(pid);
+    expect(
+      JSON.parse(fs.readFileSync(path.join(dir, "brainos-api", "backend.json"), "utf8")).releasedAt,
+    ).toBeNull();
+
+    // A crash of the backend it took back is noticed and it starts a new one.
+    process.kill(pid, "SIGKILL");
+    await expect
+      .poll(async () => (await status(port))?.pid ?? pid, { timeout: 15000 })
+      .not.toBe(pid);
+    expect(next.status().adopted).toBe(false);
+
+    await next.stop();
+    expect(await isPortBusy("127.0.0.1", port)).toBe(false);
+  }, 60000);
+
+  it("a backend nobody takes back stops by itself after the grace", async () => {
+    const dir = backendDir();
+    const port = await freePort();
+    const sup = supervise(dir, port, { orphanGraceMs: 10000 });
+    sup.start();
+    await expect.poll(() => status(port), { timeout: 15000 }).toBeTruthy();
+    await sup.release();
+    await sleep(3000);
+    expect(await status(port)).toBeTruthy();
+    await expect
+      .poll(() => isPortBusy("127.0.0.1", port), { timeout: 20000, interval: 500 })
+      .toBe(false);
+  }, 60000);
+
+  it("without keepAcrossRestarts the backend stops with the gateway", async () => {
+    const dir = backendDir();
+    const port = await freePort();
+    const sup = supervise(dir, port, { keepAcrossRestarts: false });
+    sup.start();
+    await expect.poll(() => status(port), { timeout: 15000 }).toBeTruthy();
+    expect(sup.status().keepAcrossRestarts).toBe(false);
+    await sup.release();
+    expect(await isPortBusy("127.0.0.1", port)).toBe(false);
   }, 60000);
 
   it("does not start without the backend entry file", async () => {

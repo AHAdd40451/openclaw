@@ -6,6 +6,9 @@
  *
  * Admin RPC: brainos.api.status, brainos.api.restart (a new backend release without restarting the gateway),
  * brainos.api.stop / brainos.api.start (maintenance, e.g. while moving the data).
+ *
+ * The backend outlives gateway restarts (keepAcrossRestarts, default on): the apps keep working while
+ * the gateway restarts, and the new gateway takes the running backend back (src/supervisor.ts).
  */
 import { buildJsonPluginConfigSchema, definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import manifest from "./openclaw.plugin.json" with { type: "json" };
@@ -31,8 +34,10 @@ export default definePluginEntry({
         supervisor = createSupervisor(cfg, { stateDir: ctx.stateDir, logger: ctx.logger });
         supervisor.start();
       },
+      // The gateway is stopping or restarting: the backend keeps serving the apps meanwhile
+      // (keepAcrossRestarts) and the next gateway takes it back (supervisor.ts).
       async stop() {
-        await supervisor?.stop();
+        await supervisor?.release();
         supervisor = null;
       },
     });

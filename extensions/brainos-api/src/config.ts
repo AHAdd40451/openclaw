@@ -16,6 +16,10 @@ export type BrainosApiConfig = {
   httpPath: string;
   serveHttp: boolean;
   maxMemoryMb?: number;
+  /** Leave the backend running while the gateway restarts; the next gateway takes it back. */
+  keepAcrossRestarts: boolean;
+  /** How long a released backend waits for a gateway to take it back before it stops. */
+  orphanGraceMs: number;
 };
 
 export const DEFAULT_HTTP_PATH = "/brainos-api";
@@ -64,6 +68,11 @@ export function resolveBrainosApiConfig(raw: unknown): BrainosApiConfig | null {
     httpPath: normalizeHttpPath(cfg.httpPath),
     serveHttp: cfg.serveHttp !== false,
     ...(maxMemoryMb ? { maxMemoryMb } : {}),
+    keepAcrossRestarts: cfg.keepAcrossRestarts !== false,
+    orphanGraceMs:
+      typeof cfg.orphanGraceMs === "number" && cfg.orphanGraceMs >= 10_000
+        ? cfg.orphanGraceMs
+        : 300_000,
   };
 }
 
